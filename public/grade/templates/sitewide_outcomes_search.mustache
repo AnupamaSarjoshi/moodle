@@ -1,0 +1,49 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_grades/sitewide_outcomes_search
+
+    Search field that narrows the list of site-wide learning outcomes.
+
+    The field filters the list that is already in the modal, so it is not a form field and nothing
+    is submitted with it. The icon sits inside the field, as the design shows.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-action="search-outcomes" - the field the page JS filters the list from.
+
+    Context variables required for this template:
+    * searchlabel String - the accessible name and placeholder of the field.
+
+    Example context (json):
+    {
+        "searchlabel": "Search learning outcomes"
+    }
+}}
+<div class="core_grades_sitewide_outcomes_search position-relative w-100">
+    <span class="search-icon" aria-hidden="true">{{#pix}} a/search, core {{/pix}}</span>
+    <input type="text"
+           id="{{uniqid}}-outcomesearch"
+           class="form-control"
+           data-action="search-outcomes"
+           placeholder="{{searchlabel}}"
+           aria-label="{{searchlabel}}"
+           autocomplete="off"
+    >
+</div>
