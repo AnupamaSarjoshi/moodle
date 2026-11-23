@@ -132,7 +132,7 @@ Feature: Course learning outcomes page visibility
     And I press "Cancel"
     And I click on "Import" "link"
     And "Import learning outcomes" "text" should exist in the ".breadcrumb" "css_element"
-    And "Manage learning outcomes" "text" should exist in the ".breadcrumb" "css_element"
+    And "Manage learning outcomes" "text" should not exist in the ".breadcrumb" "css_element"
     And "Learning outcomes" "link" should exist in the ".breadcrumb" "css_element"
     And I click on "Learning outcomes" "link" in the ".breadcrumb" "css_element"
     And I should see "The following learning outcomes describe what you will learn"

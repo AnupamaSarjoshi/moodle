@@ -52,13 +52,11 @@ if ($courseid) {
     $PAGE->navbar->ignore_active();
     // The action param is only necessary to overcome the limitation of duplicate URLs preventing breadcrumbs
     // being added when they exist in the secondary nav. See remove_items_that_exist_in_navigation().
+    // Importing is offered on the learning outcomes page itself, so this page sits directly under
+    // it rather than under the manage learning outcomes page the teacher no longer passes through.
     $PAGE->navbar->add(
         get_string('learningoutcomes', 'core_course'),
         new moodle_url('/course/learningoutcomes.php', ['id' => $courseid, 'action' => 'back'])
-    );
-    $PAGE->navbar->add(
-        get_string('manageoutcomes', 'grades'),
-        new moodle_url('/grade/edit/outcome/index.php', ['id' => $courseid])
     );
 } else {
     require_once $CFG->libdir.'/adminlib.php';
@@ -72,8 +70,14 @@ require_capability('moodle/grade:manageoutcomes', $context);
 
 $upload_form = new import_outcomes_form();
 
+// Where the teacher goes back to once they are done. In a course that is the learning outcomes page
+// they came from; at site level the learning outcomes admin page is still the only option.
+$returnurl = $courseid
+    ? new moodle_url('/course/learningoutcomes.php', ['id' => $courseid])
+    : new moodle_url('/grade/edit/outcome/index.php', ['id' => $courseid]);
+
 if ($upload_form->is_cancelled()) {
-    redirect(new moodle_url('/grade/edit/outcome/index.php', ['id' => $courseid]));
+    redirect($returnurl);
     die;
 }
 
@@ -271,8 +275,7 @@ if ($handle = fopen($imported_file, 'r')) {
         echo $OUTPUT->single_button(new moodle_url('/grade/edit/outcome/import.php', ['courseid' => $courseid]),
             get_string('back'), 'get');
     } else {
-        echo $OUTPUT->single_button(new moodle_url('/grade/edit/outcome/index.php', ['id' => $courseid]),
-            get_string('continue'), 'get');
+        echo $OUTPUT->single_button($returnurl, get_string('continue'), 'get');
     }
 } else {
     echo $OUTPUT->box(get_string('importoutcomenofile', 'grades', 0));
