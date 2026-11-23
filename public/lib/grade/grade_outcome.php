@@ -430,6 +430,20 @@ class grade_outcome extends grade_object {
         return $result;
     }
 
+    /**
+     * Get the site-wide learning outcomes not yet used by a course.
+     *
+     * These are the learning outcomes that can still be added to the course.
+     *
+     * @param int $courseid The course the learning outcomes would be added to.
+     * @return grade_outcome[] Indexed by learning outcome id, empty when there is nothing to add.
+     */
+    public static function fetch_all_addable_to_course(int $courseid): array {
+        return array_diff_key(
+            self::fetch_all_global() ?: [],
+            self::fetch_all_available($courseid),
+        );
+    }
 
     /**
      * Returns the most descriptive field for this object. This is a standard method used

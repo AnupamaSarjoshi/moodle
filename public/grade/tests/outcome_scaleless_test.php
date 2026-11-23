@@ -318,6 +318,56 @@ final class outcome_scaleless_test extends \advanced_testcase {
     }
 
     /**
+     * Use is recorded per course, so a site-wide outcome used in another course is not in use here.
+     */
+    public function test_used_outcomes_in_course_only_covers_that_course(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $othercourse = $this->getDataGenerator()->create_course();
+
+        // A site-wide scale-less outcome, used by an activity in the other course only.
+        $outcome = new grade_outcome();
+        $outcome->shortname = 'sitewide';
+        $outcome->fullname = 'Site-wide outcome';
+        $outcome->insert();
+        $outcome->use_in($course->id);
+
+        $assign = $this->getDataGenerator()->create_module('assign', ['course' => $othercourse->id]);
+        $cm = get_coursemodule_from_instance('assign', $assign->id, $othercourse->id);
+        $outcome->add_outcome_to_module($othercourse->id, $cm->id);
+
+        $this->assertEquals(1, $outcome->get_item_uses_count());
+        $this->assertNotContains((int) $outcome->id, grade_outcome::get_used_outcomes_in_course($course->id));
+        $this->assertContains((int) $outcome->id, grade_outcome::get_used_outcomes_in_course($othercourse->id));
+    }
+
+    /**
+     * A scaled outcome counts as used in the course that holds the grade item, and nowhere else.
+     */
+    public function test_used_outcomes_in_course_covers_a_scaled_outcome(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $othercourse = $this->getDataGenerator()->create_course();
+        $scale = $this->getDataGenerator()->create_scale(['scale' => 'Yes,No']);
+
+        $outcome = new grade_outcome();
+        $outcome->shortname = 'scaledsitewide';
+        $outcome->fullname = 'Scaled site-wide outcome';
+        $outcome->scaleid = $scale->id;
+        $outcome->insert();
+        $outcome->use_in($course->id);
+
+        $this->insert_outcome_grade_item($othercourse->id, $outcome->id, $scale->id);
+
+        $this->assertNotContains((int) $outcome->id, grade_outcome::get_used_outcomes_in_course($course->id));
+        $this->assertContains((int) $outcome->id, grade_outcome::get_used_outcomes_in_course($othercourse->id));
+    }
+
+    /**
      * Outcomes without any usage record are not detected as used.
      */
     public function test_unused_outcomes_are_not_detected_as_used(): void {

@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_course/learningoutcomes_scale_links
+
+    Link to create a scale in a new tab, plus a control to reload the scale menu
+    without losing what has been typed into the learning outcome modal.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-action="refresh-scales" - the control that reloads the scale menu.
+    * data-courseid - the course whose scales are reloaded.
+
+    Context variables required for this template:
+    * createscaleurl String - URL of the course scales page.
+    * createscalelabel String - visible label of the create link.
+    * createscalehelp String - guidance shown underneath the create link.
+    * refreshlabel String - accessible name of the refresh control.
+    * courseid Number - the course id.
+
+    Example context (json):
+    {
+        "createscaleurl": "https://example.com/grade/edit/scale/index.php?id=2",
+        "createscalelabel": "Create a scale",
+        "createscalehelp": "Opens your course scales in a new tab, so you won't lose what you've entered here.",
+        "refreshlabel": "Refresh the list of scales",
+        "courseid": 2
+    }
+}}
+<div class="learningoutcomes-scale-links">
+    <div class="d-flex align-items-center gap-2">
+        <a href="{{createscaleurl}}" target="_blank" rel="noopener noreferrer">
+            {{createscalelabel}}
+            {{#pix}} i/externallink, core, {{#str}} opensinnewwindow, core {{/str}} {{/pix}}
+        </a>
+        <button type="button"
+                class="btn btn-icon btn-link"
+                data-action="refresh-scales"
+                data-courseid="{{courseid}}"
+                title="{{refreshlabel}}"
+        >
+            {{#pix}} i/reload, core, {{refreshlabel}} {{/pix}}
+        </button>
+    </div>
+    <p class="text-muted mb-0">{{createscalehelp}}</p>
+</div>

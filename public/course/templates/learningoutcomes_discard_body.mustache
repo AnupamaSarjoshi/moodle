@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_course/learningoutcomes_discard_body
+
+    The question asked before unsaved changes to a learning outcome are thrown away.
+
+    The design sets this below the dialogue title, so it is quieter than the title above it.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * none
+
+    Context variables required for this template:
+    * body String - the question put to the teacher.
+
+    Example context (json):
+    {
+        "body": "This learning outcome hasn't been saved. If you discard it, you'll lose what you've entered."
+    }
+}}
+<p class="learningoutcomes-discard-body mb-0">{{body}}</p>
