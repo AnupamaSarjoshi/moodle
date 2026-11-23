@@ -82,6 +82,12 @@ Feature: Outcomes reports handle outcomes without scales
     And I should see "Imported learning outcome \"Course outcome without scale\""
     And I should see "A learning outcome with shortname \"noscale\" already exists in this context"
     And I press "Continue"
+    Then I should see "Manage the learning outcomes for this course"
+    # Importing takes the teacher back to the learning outcomes page,
+    # so navigate to the management page for the scale assertions below.
+    And I am on the "Course 1" course page
+    And I navigate to "More > Learning outcomes" in the course gradebook
+    And I click on "Manage learning outcomes" "button"
     And I should see "None" in the "Course outcome without scale" "table_row"
     And I should see "None" in the "Site-wide outcome without scale" "table_row"
     And I should see "Default competence scale" in the "Course outcome with scale" "table_row"
