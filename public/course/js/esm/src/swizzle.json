@@ -15,6 +15,10 @@
     "eject": "risky",
     "wrap": "risky"
   },
+  "LearningOutcomesAlert": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
   "local/cm/GroupModeDropdown": {
     "eject": "risky",
     "wrap": "risky"
@@ -23,7 +27,11 @@
     "eject": "risky",
     "wrap": "risky"
   },
-  "LearningOutcomesAlert": {
+  "local/learningoutcomes/AddOutcomeDropdown": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "local/learningoutcomes/OutcomeActionsDropdown": {
     "eject": "risky",
     "wrap": "risky"
   }
