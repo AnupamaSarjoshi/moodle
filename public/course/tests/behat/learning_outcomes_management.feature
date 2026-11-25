@@ -1,0 +1,196 @@
+@core @core_course @javascript
+Feature: Manage course learning outcomes from the learning outcomes page
+  In order to describe what students should achieve
+  As a teacher
+  I can add, edit and remove learning outcomes without leaving the learning outcomes page
+
+  Background:
+    Given the following "course" exists:
+      | fullname  | Course 1 |
+      | shortname | C1       |
+      | category  | 0        |
+    And the following "users" exist:
+      | username | firstname | lastname | email                |
+      | teacher1 | Teacher   | 1        | teacher1@example.com |
+      | student1 | Student   | 1        | student1@example.com |
+    And the following "course enrolments" exist:
+      | user     | course | role           |
+      | teacher1 | C1     | editingteacher |
+      | student1 | C1     | student        |
+    And the following config values are set as admin:
+      | enableoutcomes | 1 |
+    And the following "scales" exist:
+      | name    | scale            |
+      | Scale 1 | Needs work, Good |
+
+  Scenario: The add, import and export controls do not depend on edit mode
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    When I navigate to "Learning outcomes" in current page administration
+    # The controls are scoped to the action bar because the message drawer, which every page
+    # carries, has a hidden button of its own labelled "Add".
+    Then "Add" "button" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And "Import" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And "Export" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And I turn editing mode on
+    And "Add" "button" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And "Import" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And "Export" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+
+  Scenario: The menu on each learning outcome does not depend on edit mode
+    Given the following "grade outcomes" exist:
+      | fullname     | shortname | course |
+      | Menu outcome | menu      | C1     |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    When I navigate to "Learning outcomes" in current page administration
+    Then "Actions for learning outcome Menu outcome" "actionmenu" should exist
+    And I turn editing mode on
+    And "Actions for learning outcome Menu outcome" "actionmenu" should exist
+
+  Scenario: A student never sees the management controls
+    Given the following "grade outcomes" exist:
+      | fullname        | shortname | course |
+      | Student outcome | student   | C1     |
+    And I am on the "Course 1" "Course" page logged in as "student1"
+    When I navigate to "Learning outcomes" in current page administration
+    Then ".learningoutcomes_action_bar" "css_element" should not exist
+    And "Actions for learning outcome Student outcome" "actionmenu" should not exist
+
+  Scenario: Teacher adds a course learning outcome without a scale
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    And I should see "This course has no learning outcomes yet"
+    When I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I set the following fields to these values:
+      | Title      | Explains energy flow through trophic levels |
+      | Short name | energyflow                                  |
+    And I click on "Save" "button" in the "Add course learning outcome" "dialogue"
+    Then I should see "Explains energy flow through trophic levels"
+    And I should not see "This course has no learning outcomes yet"
+
+  Scenario: Teacher adds a course learning outcome with a scale
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I set the following fields to these values:
+      | Title           | Evaluates trade-offs in a conservation decision |
+      | Short name      | tradeoffs                                       |
+      | Scale (Optional) | Scale 1                                        |
+    And I click on "Save" "button" in the "Add course learning outcome" "dialogue"
+    Then I should see "Evaluates trade-offs in a conservation decision"
+
+  Scenario: Title and short name are required
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I click on "Save" "button" in the "Add course learning outcome" "dialogue"
+    Then I should see "Required" in the "Add course learning outcome" "dialogue"
+
+  Scenario: Closing an unchanged learning outcome does not ask for confirmation
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I click on "Close" "button" in the "Add course learning outcome" "dialogue"
+    Then I should not see "Discard learning outcome?"
+    And "Add course learning outcome" "dialogue" should not exist
+
+  Scenario: Closing a learning outcome with unsaved changes asks for confirmation
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    And I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I set the field "Title" to "Describes the carbon cycle"
+    # Keep editing leaves the teacher where they were, with what they entered still in the form.
+    When I click on "Close" "button" in the "Add course learning outcome" "dialogue"
+    Then I should see "Discard learning outcome?"
+    And I click on "Keep editing" "button" in the "Discard learning outcome?" "dialogue"
+    And the field "Title" matches value "Describes the carbon cycle"
+    # Discard closes the form and throws away what was entered.
+    And I click on "Close" "button" in the "Add course learning outcome" "dialogue"
+    And I click on "Discard" "button" in the "Discard learning outcome?" "dialogue"
+    And "Add course learning outcome" "dialogue" should not exist
+    And I should not see "Describes the carbon cycle"
+
+  Scenario: Cancelling a learning outcome with unsaved changes asks for confirmation
+    Given I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    And I click on "Add" "button"
+    And I click on "Course learning outcome" "button"
+    And I set the field "Title" to "Describes the carbon cycle"
+    When I click on "Cancel" "button" in the "Add course learning outcome" "dialogue"
+    Then I should see "Discard learning outcome?"
+    And I click on "Discard" "button" in the "Discard learning outcome?" "dialogue"
+    And "Add course learning outcome" "dialogue" should not exist
+    And I should not see "Describes the carbon cycle"
+
+  Scenario: Teacher edits a course learning outcome
+    Given the following "grade outcomes" exist:
+      | fullname         | shortname | course |
+      | Original outcome | original  | C1     |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I choose the "Edit" item in the "Actions for learning outcome Original outcome" action menu
+    And I set the field "Title" to "Renamed outcome"
+    And I click on "Save" "button" in the "Edit course learning outcome" "dialogue"
+    Then I should see "Renamed outcome"
+    And I should not see "Original outcome"
+
+  Scenario: Teacher deletes a course learning outcome
+    Given the following "grade outcomes" exist:
+      | fullname           | shortname | course |
+      | Outcome to delete  | todelete  | C1     |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I choose the "Delete" item in the "Actions for learning outcome Outcome to delete" action menu
+    And I should see "Delete course learning outcome?"
+    And I click on "Delete" "button" in the "Delete course learning outcome?" "dialogue"
+    Then I should not see "Outcome to delete"
+
+  Scenario: Teacher links and unlinks site-wide learning outcomes
+    Given the following "grade outcomes" exist:
+      | fullname                 | shortname |
+      | Site-wide outcome one    | sitewide1 |
+      | Site-wide outcome two    | sitewide2 |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Add" "button"
+    And I click on "Site-wide learning outcome" "button"
+    And I set the field "Site-wide outcome one" to "1"
+    And I click on "Save" "button" in the "Add site-wide learning outcome" "dialogue"
+    Then I should see "Site-wide outcome one"
+    And I should not see "Site-wide outcome two"
+    And I choose the "Remove" item in the "Actions for learning outcome Site-wide outcome one" action menu
+    And I should see "Remove site-wide learning outcome?"
+    And I click on "Remove" "button" in the "Remove site-wide learning outcome?" "dialogue"
+    And I should not see "Site-wide outcome one"
+
+  Scenario: Searching narrows the list of site-wide learning outcomes
+    Given the following "grade outcomes" exist:
+      | fullname                 | shortname |
+      | Analyses data carefully  | analyses  |
+      | Writes clear reports     | writes    |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Add" "button"
+    And I click on "Site-wide learning outcome" "button"
+    And I set the field "Search learning outcomes" to "Analyses"
+    Then I should see "Analyses data carefully" in the "Add site-wide learning outcome" "dialogue"
+    And I should not see "Writes clear reports" in the "Add site-wide learning outcome" "dialogue"
+
+  Scenario: A learning outcome used by an activity cannot be removed
+    Given the following "activities" exist:
+      | activity | course | name       | idnumber |
+      | assign   | C1     | Assignment | assign1  |
+    And the following "grade outcomes" exist:
+      | fullname     | shortname | course |
+      | Mapped outcome | mapped  | C1     |
+    And I am on the "Course 1" "Course" page logged in as "teacher1"
+    And I map the following outcomes to activities:
+      | outcome | activity idnumber |
+      | mapped  | assign1           |
+    When I navigate to "Learning outcomes" in current page administration
+    Then the "Delete" item should not exist in the "Actions for learning outcome Mapped outcome" action menu
+    And the "Edit" item should exist in the "Actions for learning outcome Mapped outcome" action menu

@@ -1411,6 +1411,18 @@ body.editing#page-course-learningoutcomes .activity-item {
     }
 }
 
+// The action menu of a learning outcome sits at the end of its header row.
+#page-course-learningoutcomes .course-section-header .learningoutcomes_control_menu {
+    align-self: center;
+}
+
+// The design system only styles the open state of dropdown triggers for the secondary,
+// outline-secondary and ghost variants. The primary trigger therefore retains its resting
+// fill while the menu is open. Apply the pressed fill used by the other variants.
+.learningoutcomes-add-trigger.mds-dropdown-trigger--open.mds-btn.btn {
+    background-color: var(--mds-bg-interactive-primary-active);
+}
+
 // The portalled menu needs a stacking order to stay above positioned course controls.
 .mds-dropdown-menu:has(> .activity-visibility-menu) {
     z-index: $zindex-dropdown;

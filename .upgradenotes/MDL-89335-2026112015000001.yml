@@ -1,0 +1,28 @@
+issueNumber: MDL-89335
+notes:
+  core_grades:
+    - message: >-
+        Two external functions have been added for managing a course's learning
+        outcomes: core_grades_get_course_scales returns the scales a learning
+        outcome in a course can use, grouped the same way as the learning
+        outcome form; and core_grades_remove_course_outcome removes a learning
+        outcome from a course, deleting it when the course owns it and only
+        unlinking it when it is site-wide.
+      type: improved
+    - message: >-
+        Two dynamic forms have been added for the course learning outcomes
+        page: \core_grades\form\course_outcome creates and edits a learning
+        outcome owned by a course, and \core_grades\form\sitewide_outcomes
+        chooses which site-wide learning outcomes a course uses. Both are
+        intended to be shown in a modal with core_form/modalform.
+      type: improved
+  core_course:
+    - message: >-
+        The course learning outcomes page shows add, import and export
+        controls, and an action menu on each learning outcome, to anyone who may
+        manage learning outcomes. The new renderables
+        \core_course\output\learningoutcomes\action_bar and
+        \core_course\output\learningoutcomes\control_menu produce them, and the
+        core_course/learningoutcomes AMD module now takes the course id as its
+        init() argument.
+      type: changed

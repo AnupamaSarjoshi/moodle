@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_course/learningoutcomes_action_bar
+
+    The add, import and export controls shown above the course learning outcomes.
+
+    The page renders these for anyone who may manage learning outcomes. Only the menu on each
+    learning outcome follows editing.
+
+    The add control is a React dropdown from the Moodle Design System. Until it is mounted, and when
+    JavaScript is unavailable, the server-rendered action menu inside the mount point links to the
+    pages that do the same job without JavaScript.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-region="learningoutcomes-action-bar" - the region the page JS listens on.
+
+    Context variables required for this template:
+    * courseid Number - the course the learning outcomes belong to.
+    * addmenu Object - context for core/action_menu, the fallback add menu.
+    * addreactprops String - JSON props for the AddOutcomeDropdown React component.
+    * importurl String - URL of the import learning outcomes page.
+    * importlabel String - label of the import control.
+    * importicon String - rendered icon shown before the import label.
+    * exporturl String - URL that downloads the learning outcomes as CSV.
+    * exportlabel String - label of the export control.
+    * exporticon String - rendered icon shown before the export label.
+
+    Example context (json):
+    {
+        "courseid": 2,
+        "addmenu": {
+            "instance": 1,
+            "ariacontrols": "action-menu-1-menu",
+            "classes": "",
+            "primary": {"items": [], "attributes": []},
+            "secondary": {"items": [], "attributes": []}
+        },
+        "addreactprops": "{\"courseid\":2,\"label\":\"Add\",\"items\":[]}",
+        "importurl": "https://example.com/grade/edit/outcome/import.php?courseid=2",
+        "importlabel": "Import",
+        "importicon": "<i class=\"icon fa fa-arrow-down\"></i>",
+        "exporturl": "https://example.com/grade/edit/outcome/export.php?id=2&sesskey=abc",
+        "exportlabel": "Export",
+        "exporticon": "<i class=\"icon fa fa-arrow-up\"></i>"
+    }
+}}
+<div class="learningoutcomes_action_bar d-flex flex-wrap justify-content-start justify-content-md-end align-items-center gap-2 mb-3"
+     data-region="learningoutcomes-action-bar"
+     data-courseid="{{courseid}}"
+>
+    {{#react}}
+    {
+        "component": "@moodle/lms/core_course/local/learningoutcomes/AddOutcomeDropdown",
+        "props": {{{addreactprops}}},
+        "class": "learningoutcomes-add"
+    }
+    {{#addmenu}}
+        {{> core/action_menu}}
+    {{/addmenu}}
+    {{/react}}
+    <a href="{{importurl}}" class="mds-btn btn btn-secondary mds-btn--size-md">
+        {{{importicon}}}
+        {{importlabel}}
+    </a>
+    <a href="{{exporturl}}" class="mds-btn btn btn-secondary mds-btn--size-md">
+        {{{exporticon}}}
+        {{exportlabel}}
+    </a>
+</div>
