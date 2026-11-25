@@ -1,0 +1,161 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace core_course\output\learningoutcomes;
+
+use grade_outcome;
+
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->libdir . '/gradelib.php');
+
+/**
+ * Unit tests for the actions menu shown on one course learning outcome.
+ *
+ * @package    core_course
+ * @category   test
+ * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[\PHPUnit\Framework\Attributes\CoversClass(control_menu::class)]
+final class control_menu_test extends \advanced_testcase {
+    /**
+     * Export the menu for a learning outcome.
+     *
+     * @param grade_outcome $outcome The learning outcome the menu belongs to.
+     * @param int $courseid The course being viewed.
+     * @param int[] $usedoutcomes The learning outcomes an activity in the course uses.
+     * @return array The exported template context.
+     */
+    protected function export(grade_outcome $outcome, int $courseid, array $usedoutcomes = []): array {
+        global $PAGE;
+
+        $menu = new control_menu($outcome, $courseid, $usedoutcomes);
+        return $menu->export_for_template($PAGE->get_renderer('core'));
+    }
+
+    /**
+     * A course-owned learning outcome can be edited and deleted.
+     */
+    public function test_course_outcome_can_be_edited_and_deleted(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->getDataGenerator()->create_grade_outcome([
+            'fullname' => 'Communicates clearly',
+            'shortname' => 'comm',
+            'courseid' => $course->id,
+        ]);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $context = $this->export($outcome, $course->id);
+
+        $this->assertTrue($context['hasactions']);
+
+        $props = json_decode($context['reactprops'], true);
+        $this->assertSame((int) $course->id, $props['courseid']);
+        $this->assertSame((int) $outcome->id, $props['outcomeid']);
+        $this->assertSame('Communicates clearly', $props['outcomename']);
+        $this->assertFalse($props['sitewide']);
+        $this->assertSame(['editoutcome', 'removeoutcome'], array_column($props['items'], 'action'));
+
+        // Every item offers a page that does the same job without JavaScript.
+        foreach ($props['items'] as $item) {
+            $this->assertNotEmpty($item['url']);
+            $this->assertNotEmpty($item['label']);
+            $this->assertNotEmpty($item['icon']);
+        }
+    }
+
+    /**
+     * A site-wide learning outcome is only removed from the course, and cannot be edited there.
+     */
+    public function test_sitewide_outcome_can_only_be_removed(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->getDataGenerator()->create_grade_outcome(['fullname' => 'Works in a team', 'shortname' => 'team']);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $props = json_decode($this->export($outcome, $course->id)['reactprops'], true);
+
+        $this->assertTrue($props['sitewide']);
+        $this->assertSame(['removeoutcome'], array_column($props['items'], 'action'));
+    }
+
+    /**
+     * A learning outcome an activity is assessed against cannot be removed.
+     */
+    public function test_outcome_in_use_cannot_be_removed(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->getDataGenerator()->create_grade_outcome([
+            'fullname' => 'Already assessed',
+            'shortname' => 'assessed',
+            'courseid' => $course->id,
+        ]);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $props = json_decode($this->export($outcome, $course->id, [(int) $outcome->id])['reactprops'], true);
+
+        $this->assertSame(['editoutcome'], array_column($props['items'], 'action'));
+    }
+
+    /**
+     * A site-wide learning outcome in use offers nothing, so no menu is rendered.
+     */
+    public function test_menu_is_empty_when_nothing_can_be_done(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->getDataGenerator()->create_grade_outcome(['fullname' => 'Nothing to do', 'shortname' => 'nothing']);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $context = $this->export($outcome, $course->id, [(int) $outcome->id]);
+
+        $this->assertFalse($context['hasactions']);
+        $this->assertArrayNotHasKey('reactprops', $context);
+    }
+
+    /**
+     * The server-rendered menu carries the attributes the page JavaScript listens for.
+     */
+    public function test_fallback_menu_keeps_its_action_attributes(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->getDataGenerator()->create_grade_outcome([
+            'fullname' => 'Falls back',
+            'shortname' => 'fallback',
+            'courseid' => $course->id,
+        ]);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $context = $this->export($outcome, $course->id);
+        $rendered = json_encode($context['menu']);
+
+        $this->assertStringContainsString('editoutcome', $rendered);
+        $this->assertStringContainsString('removeoutcome', $rendered);
+        $this->assertStringContainsString('data-outcomeid', $rendered);
+    }
+}

@@ -22,5 +22,13 @@
   "local/cm/VisibilityDropdown": {
     "eject": "risky",
     "wrap": "risky"
+  },
+  "local/learningoutcomes/AddOutcomeDropdown": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "local/learningoutcomes/OutcomeActionsDropdown": {
+    "eject": "risky",
+    "wrap": "risky"
   }
 }
