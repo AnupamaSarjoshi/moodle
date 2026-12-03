@@ -36490,7 +36490,8 @@ body.editing#page-course-learningoutcomes .activity-item:hover:not(:has(.activit
   background-color: var(--mds-bg-interactive-primary-active);
 }
 
-.learningoutcomes-discard-body {
+.learningoutcomes-discard-body,
+.learningoutcomes-sitewide-empty {
   color: var(--mds-text-subtle);
 }
 

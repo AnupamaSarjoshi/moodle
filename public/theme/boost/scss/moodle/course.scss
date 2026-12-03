@@ -1426,7 +1426,8 @@ body.editing#page-course-learningoutcomes .activity-item {
 // Course learning outcome modals.
 
 // Quieter than the dialogue title above it.
-.learningoutcomes-discard-body {
+.learningoutcomes-discard-body,
+.learningoutcomes-sitewide-empty {
     color: var(--mds-text-subtle);
 }
 

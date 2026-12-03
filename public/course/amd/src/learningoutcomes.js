@@ -57,6 +57,8 @@ const selectors = {
     clearAllOutcomes: '[data-action="clear-all-outcomes"]',
     outcomeOption: '[data-region="outcome-option"]',
     outcomeRow: '[data-region="outcome-row"]',
+    noOutcomes: '[data-region="no-sitewide-outcomes"]',
+    modalSave: '[data-action="save"]',
     scaleSelect: 'select[name="scaleid"]',
     modalClose: '[data-action="hide"]',
 };
@@ -547,6 +549,11 @@ const registerOutcomePicker = (modalForm) => {
     const root = modalForm.modal.getRoot()[0];
     const options = Array.from(root.querySelectorAll(selectors.outcomeOption));
     if (!options.length) {
+        // The site has no site-wide learning outcomes, so there is nothing to save. Leave cancel
+        // as the only way on, rather than offering a button that would do nothing.
+        if (root.querySelector(selectors.noOutcomes)) {
+            modalForm.modal.getFooter()[0].querySelector(selectors.modalSave)?.remove();
+        }
         return;
     }
 

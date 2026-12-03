@@ -20,6 +20,7 @@ defined('MOODLE_INTERNAL') || die();
 
 use context;
 use context_course;
+use core\output\html_writer;
 use core\url;
 use core_collator;
 use core_form\dynamic_form;
@@ -57,10 +58,15 @@ class sitewide_learning_outcomes extends dynamic_form {
 
         $outcomes = $this->get_sitewide_outcomes();
         if (!$outcomes) {
-            $mform->addElement('static', 'nooutcomes', '', $OUTPUT->notification(
+            // There is nothing to choose, so the modal only says why. The page JS takes the save
+            // button away, leaving cancel as the only way on.
+            $mform->addElement('html', html_writer::tag(
+                'p',
                 get_string('nositewidelearningoutcomes', 'course'),
-                \core\output\notification::NOTIFY_INFO,
-                false,
+                [
+                    'class' => 'learningoutcomes-sitewide-empty mb-0',
+                    'data-region' => 'no-sitewide-outcomes',
+                ],
             ));
             return;
         }

@@ -185,6 +185,30 @@ final class sitewide_learning_outcomes_test extends \advanced_testcase {
     }
 
     /**
+     * With no site-wide learning outcomes on the site, the form says so and offers no checkboxes.
+     */
+    public function test_form_explains_itself_when_the_site_has_no_sitewide_outcomes(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        // A course-owned outcome is never offered here, so the list is still empty.
+        $this->getDataGenerator()->create_grade_outcome([
+            'shortname' => 'courseowned',
+            'courseid' => $course->id,
+        ]);
+
+        $form = $this->get_form($course->id);
+        $form->set_data_for_dynamic_submission();
+        $html = $form->render();
+
+        $this->assertStringContainsString(get_string('nositewidelearningoutcomes', 'course'), $html);
+        // The page JS keys the save button removal off this region.
+        $this->assertStringContainsString('data-region="no-sitewide-outcomes"', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="outcomes\[\d+\]"/', $html);
+    }
+
+    /**
      * Someone who cannot manage learning outcomes cannot open the form.
      */
     public function test_access_requires_the_capability(): void {
