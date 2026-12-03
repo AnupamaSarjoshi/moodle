@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\form;
+namespace core_course\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -24,27 +24,27 @@ require_once($CFG->libdir . '/gradelib.php');
 /**
  * Unit tests for the course learning outcome modal form.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\core_grades\form\course_outcome::class)]
-final class course_outcome_test extends \advanced_testcase {
+#[\PHPUnit\Framework\Attributes\CoversClass(\core_course\form\course_learning_outcome::class)]
+final class course_learning_outcome_test extends \advanced_testcase {
     /**
      * Build the form the way the dynamic form web service does.
      *
      * @param array $data The submitted form data.
-     * @return course_outcome
+     * @return course_learning_outcome
      */
-    protected function get_form(array $data): course_outcome {
-        return new course_outcome(
+    protected function get_form(array $data): course_learning_outcome {
+        return new course_learning_outcome(
             null,
             null,
             'post',
             '',
             null,
             true,
-            course_outcome::mock_ajax_submit($data),
+            course_learning_outcome::mock_ajax_submit($data),
             true,
         );
     }
@@ -84,7 +84,7 @@ final class course_outcome_test extends \advanced_testcase {
         $errors = $this->get_form($data)->validation($data, []);
 
         $this->assertArrayHasKey('shortname', $errors);
-        $this->assertSame(get_string('outcomeshortnametaken', 'grades'), $errors['shortname']);
+        $this->assertSame(get_string('learningoutcomeshortnametaken', 'course'), $errors['shortname']);
     }
 
     /**
@@ -160,7 +160,7 @@ final class course_outcome_test extends \advanced_testcase {
         $errors = $this->get_form($data)->validation($data, []);
 
         $this->assertArrayHasKey('scaleid', $errors);
-        $this->assertSame(get_string('outcomescaleunavailable', 'grades'), $errors['scaleid']);
+        $this->assertSame(get_string('learningoutcomescaleunavailable', 'course'), $errors['scaleid']);
     }
 
     /**

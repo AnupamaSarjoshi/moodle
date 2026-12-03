@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\external;
+namespace core_course\external;
 
 use core_external\external_api;
 use grade_outcome;
 
 /**
- * Unit tests for core_grades\external\remove_course_outcome.
+ * Unit tests for core_course\external\remove_learning_outcome.
  *
- * @package    core_grades
+ * @package    core_course
  * @category   external
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\core_grades\external\remove_course_outcome::class)]
-final class remove_course_outcome_test extends \core_external\tests\externallib_testcase {
+#[\PHPUnit\Framework\Attributes\CoversClass(\core_course\external\remove_learning_outcome::class)]
+final class remove_learning_outcome_test extends \core_external\tests\externallib_testcase {
     /**
      * A course-owned learning outcome not associated with an activity is deleted outright.
      */
@@ -45,8 +45,8 @@ final class remove_course_outcome_test extends \core_external\tests\externallib_
         ]);
         (new grade_outcome(['id' => $outcome->id]))->use_in($course->id);
 
-        $result = remove_course_outcome::execute($course->id, $outcome->id);
-        $result = external_api::clean_returnvalue(remove_course_outcome::execute_returns(), $result);
+        $result = remove_learning_outcome::execute($course->id, $outcome->id);
+        $result = external_api::clean_returnvalue(remove_learning_outcome::execute_returns(), $result);
 
         $this->assertTrue($result['deleted']);
         $this->assertFalse($DB->record_exists('grade_outcomes', ['id' => $outcome->id]));
@@ -66,8 +66,8 @@ final class remove_course_outcome_test extends \core_external\tests\externallib_
         $outcome = $this->getDataGenerator()->create_grade_outcome(['shortname' => 'siteoutcome']);
         (new grade_outcome(['id' => $outcome->id]))->use_in($course->id);
 
-        $result = remove_course_outcome::execute($course->id, $outcome->id);
-        $result = external_api::clean_returnvalue(remove_course_outcome::execute_returns(), $result);
+        $result = remove_learning_outcome::execute($course->id, $outcome->id);
+        $result = external_api::clean_returnvalue(remove_learning_outcome::execute_returns(), $result);
 
         $this->assertFalse($result['deleted']);
         $this->assertTrue($DB->record_exists('grade_outcomes', ['id' => $outcome->id]));
@@ -88,7 +88,7 @@ final class remove_course_outcome_test extends \core_external\tests\externallib_
         $outcome = $this->getDataGenerator()->create_grade_outcome(['shortname' => 'elsewhere']);
 
         $this->expectException(\moodle_exception::class);
-        remove_course_outcome::execute($course->id, $outcome->id);
+        remove_learning_outcome::execute($course->id, $outcome->id);
     }
 
     /**
@@ -108,7 +108,7 @@ final class remove_course_outcome_test extends \core_external\tests\externallib_
         $outcomeobject->add_outcome_to_module($course->id, $assign->cmid);
 
         $this->expectException(\moodle_exception::class);
-        remove_course_outcome::execute($course->id, $outcome->id);
+        remove_learning_outcome::execute($course->id, $outcome->id);
     }
 
     /**
@@ -128,6 +128,6 @@ final class remove_course_outcome_test extends \core_external\tests\externallib_
         $this->setUser($student);
 
         $this->expectException(\required_capability_exception::class);
-        remove_course_outcome::execute($course->id, $outcome->id);
+        remove_learning_outcome::execute($course->id, $outcome->id);
     }
 }

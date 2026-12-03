@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\external;
+namespace core_course\external;
 
 use core_external\external_api;
 
 /**
- * Unit tests for core_grades\external\get_course_scales.
+ * Unit tests for core_course\external\get_learning_outcome_scales.
  *
- * @package    core_grades
+ * @package    core_course
  * @category   external
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\core_grades\external\get_course_scales::class)]
-final class get_course_scales_test extends \core_external\tests\externallib_testcase {
+#[\PHPUnit\Framework\Attributes\CoversClass(\core_course\external\get_learning_outcome_scales::class)]
+final class get_learning_outcome_scales_test extends \core_external\tests\externallib_testcase {
     /**
      * Find one group of the returned menu by its heading.
      *
@@ -66,8 +66,8 @@ final class get_course_scales_test extends \core_external\tests\externallib_test
 
         $course = $this->getDataGenerator()->create_course();
 
-        $result = get_course_scales::execute($course->id);
-        $result = external_api::clean_returnvalue(get_course_scales::execute_returns(), $result);
+        $result = get_learning_outcome_scales::execute($course->id);
+        $result = external_api::clean_returnvalue(get_learning_outcome_scales::execute_returns(), $result);
 
         $this->assertSame('', $result['groups'][0]['label']);
         $this->assertCount(1, $result['groups'][0]['options']);
@@ -87,8 +87,8 @@ final class get_course_scales_test extends \core_external\tests\externallib_test
         $sitescale = $generator->create_scale(['name' => 'Site scale', 'courseid' => 0]);
         $coursescale = $generator->create_scale(['name' => 'Course scale', 'courseid' => $course->id]);
 
-        $result = get_course_scales::execute($course->id);
-        $result = external_api::clean_returnvalue(get_course_scales::execute_returns(), $result);
+        $result = get_learning_outcome_scales::execute($course->id);
+        $result = external_api::clean_returnvalue(get_learning_outcome_scales::execute_returns(), $result);
 
         // The headings come back in this order, after the ungrouped "no scale" option.
         $this->assertSame(
@@ -120,8 +120,8 @@ final class get_course_scales_test extends \core_external\tests\externallib_test
             'courseid' => $othercourse->id,
         ]);
 
-        $result = get_course_scales::execute($course->id);
-        $result = external_api::clean_returnvalue(get_course_scales::execute_returns(), $result);
+        $result = get_learning_outcome_scales::execute($course->id);
+        $result = external_api::clean_returnvalue(get_learning_outcome_scales::execute_returns(), $result);
 
         // With no scale of its own, the course gets no custom group at all.
         $this->assertNull($this->get_group($result, get_string('scalescustom')));
@@ -142,6 +142,6 @@ final class get_course_scales_test extends \core_external\tests\externallib_test
         $this->setUser($student);
 
         $this->expectException(\required_capability_exception::class);
-        get_course_scales::execute($course->id);
+        get_learning_outcome_scales::execute($course->id);
     }
 }

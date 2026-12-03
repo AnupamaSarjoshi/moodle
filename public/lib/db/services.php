@@ -852,6 +852,18 @@ $functions = array(
         'type' => 'write',
         'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
+    'core_course_get_learning_outcome_scales' => [
+        'classname' => 'core_course\external\get_learning_outcome_scales',
+        'description' => 'Returns the scales a learning outcome in a course can use',
+        'type' => 'read',
+        'ajax' => true,
+    ],
+    'core_course_remove_learning_outcome' => [
+        'classname' => 'core_course\external\remove_learning_outcome',
+        'description' => 'Removes a learning outcome from a course, deleting it when the course owns it',
+        'type' => 'write',
+        'ajax' => true,
+    ],
     'core_enrol_get_course_enrolment_methods' => array(
         'classname' => 'core_enrol_external',
         'methodname' => 'get_course_enrolment_methods',
@@ -1119,18 +1131,6 @@ $functions = array(
         'type' => 'read',
         'ajax' => true,
         'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
-    ],
-    'core_grades_get_course_scales' => [
-        'classname' => 'core_grades\external\get_course_scales',
-        'description' => 'Returns the scales a learning outcome in a course can use',
-        'type' => 'read',
-        'ajax' => true,
-    ],
-    'core_grades_remove_course_outcome' => [
-        'classname' => 'core_grades\external\remove_course_outcome',
-        'description' => 'Removes a learning outcome from a course, deleting it when the course owns it',
-        'type' => 'write',
-        'ajax' => true,
     ],
     'core_grading_get_definitions' => array(
         'classname' => 'core_grading_external',

@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\external;
+namespace core_course\external;
 
 defined('MOODLE_INTERNAL') || die;
 
 use context_course;
+use core_course\form\course_learning_outcome;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
-use core_grades\form\course_outcome;
 
 require_once($CFG->libdir . '/gradelib.php');
 
@@ -34,14 +34,14 @@ require_once($CFG->libdir . '/gradelib.php');
  * This lets the learning outcome modal reload its scale menu after a teacher creates a scale in
  * another tab, without losing what they have already typed.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @category   external
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class get_course_scales extends external_api {
+class get_learning_outcome_scales extends external_api {
     /**
-     * Describes the parameters for get_course_scales.
+     * Describes the parameters for get_learning_outcome_scales.
      *
      * @return external_function_parameters
      */
@@ -65,7 +65,7 @@ class get_course_scales extends external_api {
         require_capability('moodle/grade:manageoutcomes', $context);
 
         $groups = [];
-        foreach (course_outcome::get_scale_menu($params['courseid']) as $label => $scales) {
+        foreach (course_learning_outcome::get_scale_menu($params['courseid']) as $label => $scales) {
             $options = [];
             foreach ($scales as $value => $name) {
                 $options[] = ['value' => $value, 'name' => $name];
@@ -77,7 +77,7 @@ class get_course_scales extends external_api {
     }
 
     /**
-     * Describes the return value for get_course_scales.
+     * Describes the return value for get_learning_outcome_scales.
      *
      * @return external_single_structure
      */

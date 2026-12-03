@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\external;
+namespace core_course\external;
 
 defined('MOODLE_INTERNAL') || die;
 
@@ -33,14 +33,14 @@ require_once($CFG->libdir . '/gradelib.php');
  * A learning outcome that belongs to the course is deleted. A site-wide one is only unlinked from
  * the course, because other courses may still be using it.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @category   external
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class remove_course_outcome extends external_api {
+class remove_learning_outcome extends external_api {
     /**
-     * Describes the parameters for remove_course_outcome.
+     * Describes the parameters for remove_learning_outcome.
      *
      * @return external_function_parameters
      */
@@ -74,14 +74,14 @@ class remove_course_outcome extends external_api {
 
         $available = grade_outcome::fetch_all_available($courseid);
         if (!isset($available[$outcomeid])) {
-            throw new \moodle_exception('outcomenotincourse', 'grades');
+            throw new \moodle_exception('learningoutcomenotincourse', 'course');
         }
         $outcome = $available[$outcomeid];
 
         // Activities are still graded against this outcome, so removing it would lose that
         // information.
         if (in_array($outcomeid, grade_outcome::get_used_outcomes_in_course($courseid), true)) {
-            throw new \moodle_exception('outcomeinuse', 'grades');
+            throw new \moodle_exception('learningoutcomeinuse', 'course');
         }
 
         $iscourseoutcome = !empty($outcome->courseid);
@@ -95,7 +95,7 @@ class remove_course_outcome extends external_api {
     }
 
     /**
-     * Describes the return value for remove_course_outcome.
+     * Describes the return value for remove_learning_outcome.
      *
      * @return external_single_structure
      */

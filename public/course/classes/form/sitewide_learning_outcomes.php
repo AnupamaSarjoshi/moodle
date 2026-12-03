@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\form;
+namespace core_course\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -33,11 +33,11 @@ require_once($CFG->libdir . '/gradelib.php');
  * Site-wide learning outcomes are created in site administration. This form only links them to,
  * or unlinks them from, the current course.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class sitewide_outcomes extends dynamic_form {
+class sitewide_learning_outcomes extends dynamic_form {
     /** @var grade_outcome[]|null Cache of the site-wide outcomes. */
     private ?array $sitewideoutcomes = null;
 
@@ -48,64 +48,68 @@ class sitewide_outcomes extends dynamic_form {
         $mform = $this->_form;
         $courseid = $this->get_course_id();
         // The modal is narrow, so labels sit above their fields rather than beside them.
-        $mform->updateAttributes(['class' => 'mform full-width-labels core_grades_sitewide_outcomes']);
+        $mform->updateAttributes(['class' => 'mform full-width-labels learningoutcomes-sitewide-form']);
 
         $mform->addElement('hidden', 'courseid', $courseid);
         $mform->setType('courseid', PARAM_INT);
 
-        $mform->addElement('static', 'intro', '', get_string('outcomemodalintro', 'grades'));
+        $mform->addElement('static', 'intro', '', get_string('learningoutcomeprompt', 'course'));
 
         $outcomes = $this->get_sitewide_outcomes();
         if (!$outcomes) {
             $mform->addElement('static', 'nooutcomes', '', $OUTPUT->notification(
-                get_string('nositewideoutcomes', 'grades'),
+                get_string('nositewidelearningoutcomes', 'course'),
                 \core\output\notification::NOTIFY_INFO,
                 false,
             ));
             return;
         }
 
-        // The search narrows the list that is already in the modal, so it is not a form field.
-        $mform->addElement('static', 'outcomesearch', '', $OUTPUT->render_from_template(
-            'core_grades/sitewide_outcomes_search',
-            ['searchlabel' => get_string('searchsitewideoutcomes', 'grades')],
-        ));
-
-        $mform->addElement('static', 'bulkselect', '', $OUTPUT->render_from_template(
-            'core_grades/sitewide_outcomes_bulk_select',
-            [
-                'selectalllabel' => get_string('selectall'),
-                'clearalllabel' => get_string('clearall'),
-            ],
-        ));
-
         $usedincourse = grade_outcome::get_used_outcomes_in_course($courseid);
+        $linked = grade_outcome::fetch_all_available($courseid);
 
-        // One group so the whole list is a single form item that can scroll on its own.
-        $checkboxes = [];
+        $options = [];
         foreach ($outcomes as $outcome) {
-            $attributes = [
-                'data-region' => 'outcome-option',
-                'data-outcomename' => $outcome->get_name(),
-                'data-shortname' => $outcome->get_shortname(),
+            $options[] = [
+                'id' => $outcome->id,
+                'name' => $outcome->get_name(),
+                'shortname' => $outcome->get_shortname(),
+                'checked' => isset($linked[$outcome->id]),
+                // An outcome an activity is assessed against cannot be unlinked from the course.
+                'disabled' => in_array((int) $outcome->id, $usedincourse, true),
             ];
-
-            // An outcome an activity is assessed against cannot be unlinked from the course.
-            if (in_array((int) $outcome->id, $usedincourse, true)) {
-                $attributes['disabled'] = 'disabled';
-            }
-
-            $checkboxes[] = $mform->createElement(
-                'advcheckbox',
-                $outcome->id,
-                '',
-                $outcome->get_name(),
-                $attributes,
-            );
         }
 
-        $mform->addGroup($checkboxes, 'outcomes', '', '', true);
-        $mform->setType('outcomes', PARAM_BOOL);
+        // The search, bulk selection and the list are rendered together so that the list owns its
+        // own layout, rather than inheriting the one mform gives a group of checkboxes.
+        $mform->addElement('html', $OUTPUT->render_from_template(
+            'core_course/learningoutcomes_sitewide_picker',
+            [
+                'listlabel' => get_string('sitewidelearningoutcomes', 'course'),
+                'searchlabel' => get_string('searchsitewidelearningoutcomes', 'course'),
+                'selectalllabel' => get_string('selectall'),
+                'clearalllabel' => get_string('clearall'),
+                'outcomes' => $options,
+            ],
+        ));
+    }
+
+    /**
+     * Get the learning outcomes the teacher ticked.
+     *
+     * The checkboxes come from this form's own template rather than from mform elements, so they
+     * are read back by name.
+     *
+     * @return array Learning outcome id => true, for the ticked ones only.
+     */
+    protected function get_submitted_outcomes(): array {
+        $selected = [];
+        foreach ($this->get_sitewide_outcomes() as $outcome) {
+            if ($this->optional_param("outcomes[{$outcome->id}]", 0, PARAM_BOOL)) {
+                $selected[(int) $outcome->id] = true;
+            }
+        }
+        return $selected;
     }
 
     #[\Override]
@@ -120,27 +124,17 @@ class sitewide_outcomes extends dynamic_form {
 
     #[\Override]
     public function set_data_for_dynamic_submission(): void {
-        $courseid = $this->get_course_id();
-
-        // Tick the outcomes the course already uses, so the list shows what is in place today.
-        $selected = [];
-        foreach (array_keys(grade_outcome::fetch_all_available($courseid)) as $outcomeid) {
-            $selected[$outcomeid] = 1;
-        }
-
-        $this->set_data((object) [
-            'courseid' => $courseid,
-            'outcomes' => $selected,
-        ]);
+        // The list ticks the outcomes the course already uses as it is built, so only the course
+        // itself is left to set here.
+        $this->set_data((object) ['courseid' => $this->get_course_id()]);
     }
 
     #[\Override]
     public function process_dynamic_submission() {
         global $DB;
 
-        $data = $this->get_data();
         $courseid = $this->get_course_id();
-        $selected = (array) ($data->outcomes ?? []);
+        $selected = $this->get_submitted_outcomes();
 
         $usedincourse = grade_outcome::get_used_outcomes_in_course($courseid);
         $linked = grade_outcome::fetch_all_available($courseid);
@@ -168,7 +162,7 @@ class sitewide_outcomes extends dynamic_form {
         }
 
         // The page reloads to show the current list, so the message is queued for that load.
-        \core\notification::success(get_string('sitewideoutcomesupdated', 'grades'));
+        \core\notification::success(get_string('sitewidelearningoutcomesupdated', 'course'));
 
         return [
             'added' => $added,

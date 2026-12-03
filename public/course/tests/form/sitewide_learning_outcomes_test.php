@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\form;
+namespace core_course\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -24,34 +24,34 @@ require_once($CFG->libdir . '/gradelib.php');
 /**
  * Unit tests for the site-wide learning outcomes modal form.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\core_grades\form\sitewide_outcomes::class)]
-final class sitewide_outcomes_test extends \advanced_testcase {
+#[\PHPUnit\Framework\Attributes\CoversClass(\core_course\form\sitewide_learning_outcomes::class)]
+final class sitewide_learning_outcomes_test extends \advanced_testcase {
     /**
      * Build the form the way the dynamic form web service does.
      *
      * @param int $courseid The course the learning outcomes are linked to.
      * @param array|null $outcomes Learning outcome id => 1 when ticked, 0 when not, or null to
      *                             submit nothing at all, as opening the modal does.
-     * @return sitewide_outcomes
+     * @return sitewide_learning_outcomes
      */
-    protected function get_form(int $courseid, ?array $outcomes = null): sitewide_outcomes {
+    protected function get_form(int $courseid, ?array $outcomes = null): sitewide_learning_outcomes {
         $data = ['courseid' => $courseid];
         if ($outcomes !== null) {
             $data['outcomes'] = $outcomes;
         }
 
-        return new sitewide_outcomes(
+        return new sitewide_learning_outcomes(
             null,
             null,
             'post',
             '',
             null,
             true,
-            sitewide_outcomes::mock_ajax_submit($data),
+            sitewide_learning_outcomes::mock_ajax_submit($data),
             true,
         );
     }

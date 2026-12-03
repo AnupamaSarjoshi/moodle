@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_course/learningoutcomes_sitewide_picker
+
+    Search, bulk selection and the list of site-wide learning outcomes a course can use.
+
+    The list is rendered here rather than as a group of form elements so that it owns its own
+    layout. The checkboxes are read back by name, so each one keeps the outcomes[id] name that
+    the form expects.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-region="outcome-row" - a row, hidden by the search when it does not match.
+    * data-region="outcome-option" - a checkbox, counted and toggled in bulk.
+    * data-outcomename - the name the search matches against.
+
+    Context variables required for this template:
+    * listlabel String - accessible name of the list of checkboxes.
+    * searchlabel String - the accessible name and placeholder of the search field.
+    * selectalllabel String - label of the select all checkbox.
+    * clearalllabel String - label of the clear all control.
+    * outcomes Array - the site-wide learning outcomes, each with:
+      * id Number - the learning outcome id.
+      * name String - the learning outcome name.
+      * shortname String - the learning outcome short name.
+      * checked Boolean - whether the course already uses it.
+      * disabled Boolean - whether it is assessed by an activity, so cannot be unlinked.
+
+    Example context (json):
+    {
+        "listlabel": "Site-wide learning outcomes",
+        "searchlabel": "Search learning outcomes",
+        "selectalllabel": "Select all",
+        "clearalllabel": "Clear all",
+        "outcomes": [
+            {"id": 1, "name": "Communicate clearly", "shortname": "COMM", "checked": true, "disabled": false},
+            {"id": 2, "name": "Work in a team", "shortname": "TEAM", "checked": false, "disabled": false}
+        ]
+    }
+}}
+<div class="learningoutcomes-sitewide-picker">
+    {{> core_course/learningoutcomes_sitewide_search }}
+    {{> core_course/learningoutcomes_sitewide_bulk_select }}
+    <div class="learningoutcomes-sitewide-list" role="group" aria-label="{{listlabel}}">
+        {{#outcomes}}
+            <div class="learningoutcomes-sitewide-item" data-region="outcome-row">
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="{{uniqid}}-outcome-{{id}}"
+                       name="outcomes[{{id}}]"
+                       value="1"
+                       {{#checked}}checked{{/checked}}
+                       {{#disabled}}disabled{{/disabled}}
+                       data-region="outcome-option"
+                       data-outcomename="{{name}}"
+                       data-shortname="{{shortname}}"
+                >
+                <label class="form-check-label" for="{{uniqid}}-outcome-{{id}}">{{name}}</label>
+            </div>
+        {{/outcomes}}
+    </div>
+</div>

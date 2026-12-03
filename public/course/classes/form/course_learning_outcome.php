@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace core_grades\form;
+namespace core_course\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -33,11 +33,11 @@ require_once($CFG->libdir . '/gradelib.php');
  * Used by the course learning outcomes page to add a learning outcome that belongs to the course,
  * or to edit one that is already there.
  *
- * @package    core_grades
+ * @package    core_course
  * @copyright  2026 Anupama Sarjoshi <anupama.sarjoshi@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class course_outcome extends dynamic_form {
+class course_learning_outcome extends dynamic_form {
     #[\Override]
     protected function definition() {
         global $OUTPUT;
@@ -45,7 +45,7 @@ class course_outcome extends dynamic_form {
         $mform = $this->_form;
         $courseid = $this->get_course_id();
         // The modal is narrow, so labels sit above their fields rather than beside them.
-        $mform->updateAttributes(['class' => 'mform full-width-labels core_grades_course_outcome']);
+        $mform->updateAttributes(['class' => 'mform full-width-labels learningoutcomes-form']);
 
         $mform->addElement('hidden', 'courseid', $courseid);
         $mform->setType('courseid', PARAM_INT);
@@ -53,13 +53,13 @@ class course_outcome extends dynamic_form {
         $mform->addElement('hidden', 'outcomeid', $this->get_outcome_id());
         $mform->setType('outcomeid', PARAM_INT);
 
-        $mform->addElement('static', 'intro', '', get_string('outcomemodalintro', 'grades'));
+        $mform->addElement('static', 'intro', '', get_string('learningoutcomeprompt', 'course'));
 
-        $mform->addElement('text', 'fullname', get_string('outcometitle', 'grades'));
+        $mform->addElement('text', 'fullname', get_string('learningoutcometitle', 'course'));
         $mform->setType('fullname', PARAM_TEXT);
         $mform->addRule('fullname', get_string('required'), 'required', null, 'client');
 
-        $mform->addElement('text', 'shortname', get_string('outcomeshortname', 'grades'), ['maxlength' => 255]);
+        $mform->addElement('text', 'shortname', get_string('learningoutcomeshortname', 'course'), ['maxlength' => 255]);
         $mform->setType('shortname', PARAM_NOTAGS);
         $mform->addRule('shortname', get_string('required'), 'required', null, 'client');
 
@@ -69,29 +69,29 @@ class course_outcome extends dynamic_form {
         $mform->setType('description', PARAM_TEXT);
 
         $mform->addElement('static', 'scaleheading', '', $OUTPUT->render_from_template(
-            'core_grades/outcome_scale_heading',
+            'core_course/learningoutcomes_scale_heading',
             [
-                'heading' => get_string('outcomescaleheading', 'grades'),
-                'intro' => get_string('outcomescaleintro', 'grades'),
+                'heading' => get_string('learningoutcomescaleheading', 'course'),
+                'intro' => get_string('learningoutcomescaleheading_desc', 'course'),
             ],
         ));
 
         $mform->addElement(
             'selectgroups',
             'scaleid',
-            get_string('outcomescaleoptional', 'grades'),
+            get_string('learningoutcomescaleoptional', 'course'),
             self::get_scale_menu($courseid),
         );
         $mform->setType('scaleid', PARAM_INT);
         $mform->setDefault('scaleid', 0);
 
         $mform->addElement('static', 'scalelinks', '', $OUTPUT->render_from_template(
-            'core_grades/outcome_scale_links',
+            'core_course/learningoutcomes_scale_links',
             [
                 'createscaleurl' => (new url('/grade/edit/scale/index.php', ['id' => $courseid]))->out(false),
-                'createscalelabel' => get_string('outcomecreatescale', 'grades'),
-                'createscalehelp' => get_string('outcomecreatescalehelp', 'grades'),
-                'refreshlabel' => get_string('outcomerefreshscales', 'grades'),
+                'createscalelabel' => get_string('learningoutcomecreatescale', 'course'),
+                'createscalehelp' => get_string('learningoutcomecreatescale_desc', 'course'),
+                'refreshlabel' => get_string('learningoutcomerefreshscales', 'course'),
                 'courseid' => $courseid,
             ],
         ));
@@ -128,7 +128,7 @@ class course_outcome extends dynamic_form {
                 $params['outcomeid'] = $outcomeid;
             }
             if ($DB->record_exists_select('grade_outcomes', $select, $params)) {
-                $errors['shortname'] = get_string('outcomeshortnametaken', 'grades');
+                $errors['shortname'] = get_string('learningoutcomeshortnametaken', 'course');
             }
         }
 
@@ -138,7 +138,7 @@ class course_outcome extends dynamic_form {
 
         $scaleid = (int) $data['scaleid'];
         if ($scaleid && !array_key_exists($scaleid, self::get_available_scales($courseid))) {
-            $errors['scaleid'] = get_string('outcomescaleunavailable', 'grades');
+            $errors['scaleid'] = get_string('learningoutcomescaleunavailable', 'course');
         }
 
         return $errors;
@@ -156,7 +156,7 @@ class course_outcome extends dynamic_form {
         // Only outcomes that belong to this course can be edited from the course page.
         $outcome = $this->get_outcome();
         if ($outcome && (int) $outcome->courseid !== $this->get_course_id()) {
-            throw new \moodle_exception('outcomenoteditableincourse', 'grades');
+            throw new \moodle_exception('learningoutcomenoteditableincourse', 'course');
         }
     }
 
@@ -211,7 +211,7 @@ class course_outcome extends dynamic_form {
         $outcome->use_in($courseid);
 
         // The page reloads to show the saved outcome in place, so the message is queued for that load.
-        \core\notification::success(get_string($isnew ? 'outcomecreated' : 'outcomeupdated', 'grades'));
+        \core\notification::success(get_string($isnew ? 'learningoutcomecreated' : 'learningoutcomeupdated', 'course'));
 
         return [
             'outcomeid' => (int) $outcome->id,
@@ -264,7 +264,7 @@ class course_outcome extends dynamic_form {
      * @return array Group label => [scale id => scale name].
      */
     public static function get_scale_menu(int $courseid): array {
-        $menu = ['' => [0 => get_string('outcomenoscale', 'grades')]];
+        $menu = ['' => [0 => get_string('learningoutcomenoscale', 'course')]];
 
         foreach (self::get_scale_groups($courseid) as $label => $scales) {
             $options = [];

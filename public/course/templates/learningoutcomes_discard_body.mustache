@@ -15,9 +15,11 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template core_grades/outcome_scale_heading
+    @template core_course/learningoutcomes_discard_body
 
-    Introduces the scale question in the course learning outcome modal.
+    The question asked before unsaved changes to a learning outcome are thrown away.
+
+    The design sets this below the dialogue title, so it is quieter than the title above it.
 
     Classes required for JS:
     * none
@@ -26,16 +28,11 @@
     * none
 
     Context variables required for this template:
-    * heading String - the question asked of the teacher.
-    * intro String - the guidance shown underneath the question.
+    * body String - the question put to the teacher.
 
     Example context (json):
     {
-        "heading": "Do you need to measure success?",
-        "intro": "Only choose a scale if you'll rate students against this outcome."
+        "body": "This learning outcome hasn't been saved. If you discard it, you'll lose what you've entered."
     }
 }}
-<div class="core_grades_outcome_scale_heading">
-    <p class="fw-bold mb-1">{{heading}}</p>
-    <p class="mb-0">{{intro}}</p>
-</div>
+<p class="learningoutcomes-discard-body mb-0">{{body}}</p>
