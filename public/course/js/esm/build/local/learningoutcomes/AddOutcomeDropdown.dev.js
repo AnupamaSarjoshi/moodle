@@ -41,12 +41,12 @@ function AddOutcomeDropdown({ courseid, label, items }) {
       size: "md",
       startIcon: /* @__PURE__ */ jsxDEV("i", { className: "fa-solid fa-plus", "aria-hidden": "true" }, void 0, false, {
         fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-        lineNumber: 98,
+        lineNumber: 96,
         columnNumber: 24
       }, this),
       endIcon: /* @__PURE__ */ jsxDEV("i", { className: "mds-dropdown-trigger__chevron", "aria-hidden": "true" }, void 0, false, {
         fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-        lineNumber: 99,
+        lineNumber: 97,
         columnNumber: 22
       }, this)
     },
@@ -54,7 +54,7 @@ function AddOutcomeDropdown({ courseid, label, items }) {
     false,
     {
       fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-      lineNumber: 89,
+      lineNumber: 87,
       columnNumber: 9
     },
     this
@@ -66,7 +66,7 @@ function AddOutcomeDropdown({ courseid, label, items }) {
       description: item.description,
       startIcon: /* @__PURE__ */ jsxDEV("i", { className: item.icon, "aria-hidden": "true" }, void 0, false, {
         fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-        lineNumber: 110,
+        lineNumber: 108,
         columnNumber: 32
       }, this),
       onClick: () => {
@@ -77,13 +77,13 @@ function AddOutcomeDropdown({ courseid, label, items }) {
     false,
     {
       fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-      lineNumber: 106,
+      lineNumber: 104,
       columnNumber: 17
     },
     this
   )) }, void 0, false, {
     fileName: "public/course/js/esm/src/local/learningoutcomes/AddOutcomeDropdown.tsx",
-    lineNumber: 104,
+    lineNumber: 102,
     columnNumber: 9
   }, this);
 }

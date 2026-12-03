@@ -56,6 +56,7 @@ const selectors = {
     selectAllOutcomes: '[data-action="select-all-outcomes"]',
     clearAllOutcomes: '[data-action="clear-all-outcomes"]',
     outcomeOption: '[data-region="outcome-option"]',
+    outcomeRow: '[data-region="outcome-row"]',
     scaleSelect: 'select[name="scaleid"]',
     modalClose: '[data-action="hide"]',
 };
@@ -92,7 +93,11 @@ export const init = (courseid) => {
         const remove = event.target.closest(selectors.removeOutcome);
         if (remove) {
             event.preventDefault();
-            confirmRemoveOutcome(courseid, remove);
+            confirmRemoveOutcome(courseid, {
+                outcomeid: Number(remove.dataset.outcomeid),
+                outcomename: remove.dataset.outcomename,
+                sitewide: remove.dataset.sitewide === '1',
+            }, remove);
         }
     });
 };
@@ -123,11 +128,11 @@ export const openAddModal = async(action, courseid, returnFocusTo = null) => {
  * @returns {Promise}
  */
 const openCourseOutcomeModal = async(courseid, outcomeid, returnFocusTo = null) => {
-    const titlekey = outcomeid ? 'editcourseoutcometitle' : 'addcourseoutcometitle';
+    const titlekey = outcomeid ? 'editcourselearningoutcome_title' : 'addcourselearningoutcome_title';
     const modalForm = new ModalForm({
-        formClass: 'core_grades\\form\\course_outcome',
+        formClass: 'core_course\\form\\course_learning_outcome',
         args: {courseid, outcomeid},
-        modalConfig: {title: getString(titlekey, 'grades'), large: false},
+        modalConfig: {title: getString(titlekey, 'course'), large: false},
         saveButtonText: getString('save', 'core'),
         returnFocus: returnFocusTo,
     });
@@ -156,9 +161,9 @@ const openCourseOutcomeModal = async(courseid, outcomeid, returnFocusTo = null) 
  */
 const openSitewideOutcomesModal = async(courseid, returnFocusTo = null) => {
     const modalForm = new ModalForm({
-        formClass: 'core_grades\\form\\sitewide_outcomes',
+        formClass: 'core_course\\form\\sitewide_learning_outcomes',
         args: {courseid},
-        modalConfig: {title: getString('addsitewideoutcomestitle', 'grades'), large: false},
+        modalConfig: {title: getString('addsitewidelearningoutcome_title', 'course'), large: false},
         saveButtonText: getString('save', 'core'),
         returnFocus: returnFocusTo,
     });
@@ -177,22 +182,38 @@ const openSitewideOutcomesModal = async(courseid, returnFocusTo = null) => {
 };
 
 /**
- * Ask the teacher to confirm before removing a learning outcome from the course.
+ * Open the edit modal for one learning outcome.
  *
- * A course-owned outcome is deleted, whereas a site-wide one is only unlinked.
+ * Called by the action menu on a learning outcome, which may be the React component or the
+ * server-rendered fallback.
  *
- * @param {Number} courseid The course the learning outcome is removed from.
- * @param {HTMLElement} trigger The menu item that was activated.
+ * @param {Number} courseid The course the learning outcome belongs to.
+ * @param {Number} outcomeid The learning outcome being edited.
+ * @param {HTMLElement} [returnFocusTo] The element focus goes back to when the modal closes.
  * @returns {Promise}
  */
-const confirmRemoveOutcome = async(courseid, trigger) => {
-    const outcomeid = Number(trigger.dataset.outcomeid);
-    const outcomename = trigger.dataset.outcomename;
-    const sitewide = trigger.dataset.sitewide === '1';
+export const openEditModal = async(courseid, outcomeid, returnFocusTo = null) =>
+    openCourseOutcomeModal(courseid, outcomeid, returnFocusTo);
 
+/**
+ * Ask the teacher to confirm before removing a learning outcome from the course.
+ *
+ * A course-owned outcome is deleted, whereas a site-wide one is only unlinked. Called by the
+ * action menu on a learning outcome, which may be the React component or the server-rendered
+ * fallback.
+ *
+ * @param {Number} courseid The course the learning outcome is removed from.
+ * @param {Object} outcome The learning outcome being removed.
+ * @param {Number} outcome.outcomeid The learning outcome id.
+ * @param {String} outcome.outcomename The learning outcome name, shown in the confirmation.
+ * @param {Boolean} outcome.sitewide Whether it is site-wide, and so only unlinked.
+ * @param {HTMLElement} [returnFocusTo] The element focus goes back to when the dialogue closes.
+ * @returns {Promise}
+ */
+export const confirmRemoveOutcome = async(courseid, {outcomeid, outcomename, sitewide}, returnFocusTo = null) => {
     const [title, body, confirmlabel] = await Promise.all([
-        getString(sitewide ? 'removesitewideoutcometitle' : 'removecourseoutcometitle', 'grades'),
-        getString(sitewide ? 'removesitewideoutcomebody' : 'removecourseoutcomebody', 'grades', outcomename),
+        getString(sitewide ? 'removesitewidelearningoutcome_title' : 'removecourselearningoutcome_title', 'course'),
+        getString(sitewide ? 'removesitewidelearningoutcome_info' : 'removecourselearningoutcome_info', 'course', outcomename),
         getString(sitewide ? 'remove' : 'delete', 'core'),
     ]);
 
@@ -201,7 +222,7 @@ const confirmRemoveOutcome = async(courseid, trigger) => {
         body,
         // A site-wide learning outcome is only unlinked, so the button does not say "Delete".
         buttons: {'delete': confirmlabel},
-        returnElement: trigger,
+        returnElement: returnFocusTo,
         show: true,
     });
 
@@ -231,7 +252,7 @@ const removeOutcome = async(courseid, outcomeid) => {
     const pending = new Pending('core_course/learningoutcomes:remove');
     try {
         const result = await fetchMany([{
-            methodname: 'core_grades_remove_course_outcome',
+            methodname: 'core_course_remove_learning_outcome',
             args: {courseid, outcomeid},
         }])[0];
 
@@ -241,7 +262,7 @@ const removeOutcome = async(courseid, outcomeid) => {
         document.querySelector(selectors.addTrigger)?.focus();
 
         // Use the server response to determine whether the outcome was deleted or unlinked.
-        addToast(await getString(result.deleted ? 'courseoutcomedeleted' : 'sitewideoutcomeremoved', 'grades'));
+        addToast(await getString(result.deleted ? 'learningoutcomedeleted' : 'sitewidelearningoutcomeremoved', 'course'));
 
         // The last outcome has been removed, so reload the page to display the empty state.
         if (!document.querySelector(selectors.outcome)) {
@@ -399,15 +420,15 @@ const watchForDismissal = (modalForm, hasUnsavedChanges, askToDiscard) => {
  */
 const confirmDiscardChanges = async(modalForm, returnfocusto) => {
     const [title, body, discard, keepediting] = await Promise.all([
-        getString('discardchangestitle', 'grades'),
-        getString('discardchangesbody', 'grades'),
-        getString('discard', 'grades'),
-        getString('keepediting', 'grades'),
+        getString('discardlearningoutcome_title', 'course'),
+        getString('discardlearningoutcome_info', 'course'),
+        getString('discardlearningoutcome', 'course'),
+        getString('keepeditinglearningoutcome', 'course'),
     ]);
 
     const modal = await ModalSaveCancel.create({
         title,
-        body: Templates.render('core_grades/discard_changes_body', {body}),
+        body: Templates.render('core_course/learningoutcomes_discard_body', {body}),
         // The cancel button comes first, so carrying on editing is offered before discarding.
         buttons: {cancel: keepediting, save: discard},
         returnElement: returnfocusto,
@@ -472,12 +493,12 @@ const registerScaleRefresh = (modalForm, courseid) => {
         button.disabled = true;
         try {
             const response = await fetchMany([{
-                methodname: 'core_grades_get_course_scales',
+                methodname: 'core_course_get_learning_outcome_scales',
                 args: {courseid},
             }])[0];
 
             rebuildScaleMenu(select, response.groups);
-            addToast(await getString('scalesrefreshed', 'grades'));
+            addToast(await getString('learningoutcomescalesrefreshed', 'course'));
         } catch (error) {
             Notification.exception(error);
         } finally {
@@ -539,11 +560,11 @@ const registerOutcomePicker = (modalForm) => {
         footer.prepend(counter);
     }
 
-    const visibleOptions = () => options.filter((option) => !option.closest('.fitem').hidden);
+    const visibleOptions = () => options.filter((option) => !option.closest(selectors.outcomeRow).hidden);
 
     const refreshCounter = async() => {
         const count = options.filter((option) => option.checked).length;
-        counter.textContent = await getString('outcomesselectedcount', 'grades', count);
+        counter.textContent = await getString('learningoutcomesselectedcount', 'course', count);
     };
 
     const search = root.querySelector(selectors.searchOutcomes);
@@ -551,7 +572,7 @@ const registerOutcomePicker = (modalForm) => {
         const needle = search.value.trim().toLowerCase();
         options.forEach((option) => {
             const haystack = `${option.dataset.outcomename}`.toLowerCase();
-            option.closest('.fitem').hidden = needle !== '' && !haystack.includes(needle);
+            option.closest(selectors.outcomeRow).hidden = needle !== '' && !haystack.includes(needle);
         });
     });
 

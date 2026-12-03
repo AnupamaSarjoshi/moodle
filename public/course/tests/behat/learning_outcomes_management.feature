@@ -28,13 +28,13 @@ Feature: Manage course learning outcomes from the learning outcomes page
     When I navigate to "Learning outcomes" in current page administration
     # The controls are scoped to the action bar because the message drawer, which every page
     # carries, has a hidden button of its own labelled "Add".
-    Then "Add" "button" should exist in the ".learningoutcomes_action_bar" "css_element"
-    And "Import" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
-    And "Export" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+    Then "Add" "button" should exist in the ".learningoutcomes-action-bar" "css_element"
+    And "Import" "link" should exist in the ".learningoutcomes-action-bar" "css_element"
+    And "Export" "link" should exist in the ".learningoutcomes-action-bar" "css_element"
     And I turn editing mode on
-    And "Add" "button" should exist in the ".learningoutcomes_action_bar" "css_element"
-    And "Import" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
-    And "Export" "link" should exist in the ".learningoutcomes_action_bar" "css_element"
+    And "Add" "button" should exist in the ".learningoutcomes-action-bar" "css_element"
+    And "Import" "link" should exist in the ".learningoutcomes-action-bar" "css_element"
+    And "Export" "link" should exist in the ".learningoutcomes-action-bar" "css_element"
 
   Scenario: The menu on each learning outcome does not depend on edit mode
     Given the following "grade outcomes" exist:
@@ -42,9 +42,9 @@ Feature: Manage course learning outcomes from the learning outcomes page
       | Menu outcome | menu      | C1     |
     And I am on the "Course 1" "Course" page logged in as "teacher1"
     When I navigate to "Learning outcomes" in current page administration
-    Then "Actions for learning outcome Menu outcome" "actionmenu" should exist
+    Then "Actions for learning outcome Menu outcome" "button" should exist
     And I turn editing mode on
-    And "Actions for learning outcome Menu outcome" "actionmenu" should exist
+    And "Actions for learning outcome Menu outcome" "button" should exist
 
   Scenario: A student never sees the management controls
     Given the following "grade outcomes" exist:
@@ -52,8 +52,8 @@ Feature: Manage course learning outcomes from the learning outcomes page
       | Student outcome | student   | C1     |
     And I am on the "Course 1" "Course" page logged in as "student1"
     When I navigate to "Learning outcomes" in current page administration
-    Then ".learningoutcomes_action_bar" "css_element" should not exist
-    And "Actions for learning outcome Student outcome" "actionmenu" should not exist
+    Then ".learningoutcomes-action-bar" "css_element" should not exist
+    And "Actions for learning outcome Student outcome" "button" should not exist
 
   Scenario: Teacher adds a course learning outcome without a scale
     Given I am on the "Course 1" "Course" page logged in as "teacher1"
@@ -132,7 +132,8 @@ Feature: Manage course learning outcomes from the learning outcomes page
       | Original outcome | original  | C1     |
     And I am on the "Course 1" "Course" page logged in as "teacher1"
     And I navigate to "Learning outcomes" in current page administration
-    When I choose the "Edit" item in the "Actions for learning outcome Original outcome" action menu
+    When I click on "Actions for learning outcome Original outcome" "button"
+    And I click on "Edit" "button"
     And I set the field "Title" to "Renamed outcome"
     And I click on "Save" "button" in the "Edit course learning outcome" "dialogue"
     Then I should see "Renamed outcome"
@@ -144,7 +145,8 @@ Feature: Manage course learning outcomes from the learning outcomes page
       | Outcome to delete  | todelete  | C1     |
     And I am on the "Course 1" "Course" page logged in as "teacher1"
     And I navigate to "Learning outcomes" in current page administration
-    When I choose the "Delete" item in the "Actions for learning outcome Outcome to delete" action menu
+    When I click on "Actions for learning outcome Outcome to delete" "button"
+    And I click on "Delete" "button"
     And I should see "Delete course learning outcome?"
     And I click on "Delete" "button" in the "Delete course learning outcome?" "dialogue"
     Then I should not see "Outcome to delete"
@@ -162,7 +164,8 @@ Feature: Manage course learning outcomes from the learning outcomes page
     And I click on "Save" "button" in the "Add site-wide learning outcome" "dialogue"
     Then I should see "Site-wide outcome one"
     And I should not see "Site-wide outcome two"
-    And I choose the "Remove" item in the "Actions for learning outcome Site-wide outcome one" action menu
+    And I click on "Actions for learning outcome Site-wide outcome one" "button"
+    And I click on "Remove" "button"
     And I should see "Remove site-wide learning outcome?"
     And I click on "Remove" "button" in the "Remove site-wide learning outcome?" "dialogue"
     And I should not see "Site-wide outcome one"
@@ -192,5 +195,6 @@ Feature: Manage course learning outcomes from the learning outcomes page
       | outcome | activity idnumber |
       | mapped  | assign1           |
     When I navigate to "Learning outcomes" in current page administration
-    Then the "Delete" item should not exist in the "Actions for learning outcome Mapped outcome" action menu
-    And the "Edit" item should exist in the "Actions for learning outcome Mapped outcome" action menu
+    Then I click on "Actions for learning outcome Mapped outcome" "button"
+    And "Edit" "button" should exist
+    And "Delete" "button" should not exist

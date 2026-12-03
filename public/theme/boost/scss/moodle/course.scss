@@ -1412,7 +1412,7 @@ body.editing#page-course-learningoutcomes .activity-item {
 }
 
 // The action menu of a learning outcome sits at the end of its header row.
-#page-course-learningoutcomes .course-section-header .learningoutcomes_control_menu {
+#page-course-learningoutcomes .course-section-header .learningoutcomes-control-menu {
     align-self: center;
 }
 
@@ -1423,7 +1423,65 @@ body.editing#page-course-learningoutcomes .activity-item {
     background-color: var(--mds-bg-interactive-primary-active);
 }
 
+// Course learning outcome modals.
+
+// Quieter than the dialogue title above it.
+.learningoutcomes-discard-body {
+    color: var(--mds-text-subtle);
+}
+
+.learningoutcomes-scale-links .icon {
+    margin: var(--mds-spacing-none);
+}
+
+.learningoutcomes-sitewide-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mds-spacing-offset);
+}
+
+.learningoutcomes-sitewide-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mds-spacing-xs);
+    // Show six outcomes before scrolling, accounting for row gaps and bottom padding.
+    max-height: calc(((var(--mds-scale-800) + var(--mds-spacing-xxs)) * 6) + (var(--mds-spacing-xxs) * 2));
+    overflow-y: auto;
+    // The negative margin keeps focus rings visible inside the scrolling area without
+    // shifting the list out of line with the controls above it.
+    margin: calc(var(--mds-spacing-xxs) * -1);
+    padding: var(--mds-spacing-xxs);
+}
+
+.learningoutcomes-sitewide-item {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs);
+
+    .form-check-input {
+        margin: var(--mds-spacing-none);
+    }
+}
+
+// The magnifier sits inside the field, so the field keeps one border and one focus ring.
+.learningoutcomes-sitewide-search {
+    .search-icon {
+        position: absolute;
+        top: 50%;
+        left: var(--mds-spacing-sm);
+        transform: translateY(-50%);
+        color: var(--mds-text-muted);
+        pointer-events: none;
+    }
+
+    // Clears the icon: --mds-spacing-sm of inset, --mds-scale-900 of icon and a --mds-spacing-xs gap.
+    .form-control {
+        padding-left: var(--mds-spacing-xxl);
+    }
+}
+
 // The portalled menu needs a stacking order to stay above positioned course controls.
+.mds-dropdown-menu:has(> .learningoutcomes-actions-menu),
 .mds-dropdown-menu:has(> .activity-visibility-menu) {
     z-index: $zindex-dropdown;
 }
@@ -1440,6 +1498,10 @@ body.editing#page-course-learningoutcomes .activity-item {
             text-overflow: clip;
         }
     }
+}
+
+.learningoutcomes-actions-menu {
+    display: contents;
 }
 
 .mds-dropdown-menu:has(> .groupmode-menu) {

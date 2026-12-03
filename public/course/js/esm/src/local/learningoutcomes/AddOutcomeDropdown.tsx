@@ -60,9 +60,7 @@ export default function AddOutcomeDropdown({courseid, label, items}: AddOutcomeD
     const [open, setOpen] = useState(false);
     const dropdownReference = useRef<HTMLDivElement>(null);
 
-    // A trigger ref would replace the ref Dropdown needs to position the menu. Dropdown clones the
-    // trigger with that ref and then spreads the trigger's own props back over the clone, and under
-    // React 19 a ref is one of those props, so it wins and the menu is left at the page origin.
+    // A trigger ref would replace the ref Dropdown needs to position the menu.
     const getTrigger = () => dropdownReference.current?.querySelector<HTMLButtonElement>('.learningoutcomes-add-trigger');
 
     const selectItem = (item: AddOutcomeItem) => {
@@ -108,9 +106,6 @@ export default function AddOutcomeDropdown({courseid, label, items}: AddOutcomeD
                     label={item.label}
                     description={item.description}
                     startIcon={<i className={item.icon} aria-hidden='true' />}
-                    // Do not add data-action here. The page listens for clicks on that attribute in the server-rendered
-                    // menu this component replaces. Adding it here would open the modal twice: once through that
-                    // listener and once through onClick below.
                     onClick={() => {
                         selectItem(item);
                     }}

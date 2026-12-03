@@ -96,14 +96,14 @@ class action_bar implements named_templatable, renderable {
             [
                 'action' => self::ACTION_ADD_COURSE_OUTCOME,
                 'label' => get_string('addcourselearningoutcome', 'core_course'),
-                'description' => get_string('addcourselearningoutcomedesc', 'core_course'),
+                'description' => get_string('addcourselearningoutcome_desc', 'core_course'),
                 'icon' => $this->get_add_item_icon_classes('fa-book'),
                 'url' => (new url('/grade/edit/outcome/edit.php', ['courseid' => $this->courseid]))->out(false),
             ],
             [
                 'action' => self::ACTION_ADD_SITEWIDE_OUTCOMES,
                 'label' => get_string('addsitewidelearningoutcome', 'core_course'),
-                'description' => get_string('addsitewidelearningoutcomedesc', 'core_course'),
+                'description' => get_string('addsitewidelearningoutcome_desc', 'core_course'),
                 'icon' => $this->get_add_item_icon_classes('fa-book-atlas'),
                 'url' => (new url('/grade/edit/outcome/course.php', ['id' => $this->courseid]))->out(false),
             ],

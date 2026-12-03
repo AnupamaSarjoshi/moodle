@@ -19,21 +19,26 @@
 
     The menu of actions available on one course learning outcome to anyone who may manage them.
 
+    The design system Dropdown replaces the action menu once it mounts, matching the add control
+    above the list. The action menu is what the page falls back to without JavaScript.
+
     Classes required for JS:
     * none
 
-    Data attributes required for JS:
+    Data attributes required for JS (on the fallback menu only):
     * data-action="editoutcome" - opens the edit modal, carries data-outcomeid.
     * data-action="removeoutcome" - opens the remove confirmation, carries data-outcomeid,
       data-outcomename and data-sitewide.
 
     Context variables required for this template:
     * hasactions Boolean - whether there is anything the teacher can do.
-    * menu Object - context for core/action_menu.
+    * menu Object - context for core/action_menu, used as the fallback.
+    * reactprops String - JSON props for core_course/local/learningoutcomes/OutcomeActionsDropdown.
 
     Example context (json):
     {
         "hasactions": true,
+        "reactprops": "{\"courseid\": 2, \"outcomeid\": 7, \"outcomename\": \"Communicate clearly\", \"sitewide\": false, \"label\": \"Actions for learning outcome Communicate clearly\", \"items\": []}",
         "menu": {
             "instance": 1,
             "ariacontrols": "action-menu-1-menu",
@@ -44,9 +49,15 @@
     }
 }}
 {{#hasactions}}
-    <div class="learningoutcomes_control_menu ms-auto">
+    <div class="learningoutcomes-control-menu ms-auto">
+        {{#react}}
+        {
+            "component": "@moodle/lms/core_course/local/learningoutcomes/OutcomeActionsDropdown",
+            "props": {{{reactprops}}}
+        }
         {{#menu}}
             {{> core/action_menu}}
         {{/menu}}
+        {{/react}}
     </div>
 {{/hasactions}}

@@ -36482,7 +36482,7 @@ body.editing#page-course-learningoutcomes .activity-item:hover:not(:has(.activit
   outline: none;
 }
 
-#page-course-learningoutcomes .course-section-header .learningoutcomes_control_menu {
+#page-course-learningoutcomes .course-section-header .learningoutcomes-control-menu {
   align-self: center;
 }
 
@@ -36490,6 +36490,52 @@ body.editing#page-course-learningoutcomes .activity-item:hover:not(:has(.activit
   background-color: var(--mds-bg-interactive-primary-active);
 }
 
+.learningoutcomes-discard-body {
+  color: var(--mds-text-subtle);
+}
+
+.learningoutcomes-scale-links .icon {
+  margin: var(--mds-spacing-none);
+}
+
+.learningoutcomes-sitewide-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-spacing-offset);
+}
+
+.learningoutcomes-sitewide-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-spacing-xs);
+  max-height: calc((var(--mds-scale-800) + var(--mds-spacing-xxs)) * 6 + var(--mds-spacing-xxs) * 2);
+  overflow-y: auto;
+  margin: calc(var(--mds-spacing-xxs) * -1);
+  padding: var(--mds-spacing-xxs);
+}
+
+.learningoutcomes-sitewide-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mds-spacing-xs);
+}
+.learningoutcomes-sitewide-item .form-check-input {
+  margin: var(--mds-spacing-none);
+}
+
+.learningoutcomes-sitewide-search .search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--mds-spacing-sm);
+  transform: translateY(-50%);
+  color: var(--mds-text-muted);
+  pointer-events: none;
+}
+.learningoutcomes-sitewide-search .form-control {
+  padding-left: var(--mds-spacing-xxl);
+}
+
+.mds-dropdown-menu:has(> .learningoutcomes-actions-menu),
 .mds-dropdown-menu:has(> .activity-visibility-menu) {
   z-index: 1000;
 }
@@ -36504,6 +36550,10 @@ body.editing#page-course-learningoutcomes .activity-item:hover:not(:has(.activit
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
+}
+
+.learningoutcomes-actions-menu {
+  display: contents;
 }
 
 .mds-dropdown-menu:has(> .groupmode-menu) {
@@ -44361,55 +44411,6 @@ p.arrow_button {
 
 .gradestatus .icon {
   margin-right: 1rem;
-}
-
-.core_grades_discard_body {
-  color: var(--mds-text-subtle);
-}
-
-.core_grades_outcome_scale_links .icon {
-  margin: var(--mds-spacing-none);
-}
-
-.core_grades_sitewide_outcomes .felement[data-fieldtype=static] .form-control-static {
-  width: 100%;
-}
-.core_grades_sitewide_outcomes .fitem:has(.core_grades_sitewide_outcomes_bulk_select) {
-  margin-bottom: var(--mds-spacing-offset) !important; /* stylelint-disable-line declaration-no-important */
-}
-.core_grades_sitewide_outcomes .felement[data-fieldtype=group] > div > div {
-  flex-direction: column;
-  flex-wrap: nowrap !important; /* stylelint-disable-line declaration-no-important */
-  gap: var(--mds-spacing-xs);
-  max-height: calc((var(--mds-scale-800) + var(--mds-spacing-xxs)) * 6 + var(--mds-spacing-xxs) * 2);
-  overflow-y: auto;
-  margin: calc(var(--mds-spacing-xxs) * -1);
-  padding: var(--mds-spacing-xxs);
-}
-.core_grades_sitewide_outcomes .felement[data-fieldtype=group] > div > div .form-check-inline {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-  gap: var(--mds-spacing-xs);
-  margin: var(--mds-spacing-none) !important; /* stylelint-disable-line declaration-no-important */
-  padding-left: var(--mds-spacing-none);
-}
-.core_grades_sitewide_outcomes .felement[data-fieldtype=group] > div > div .form-check-input {
-  float: none;
-  flex: 0 0 auto;
-  margin: var(--mds-spacing-none);
-}
-
-.core_grades_sitewide_outcomes_search .search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--mds-spacing-sm);
-  transform: translateY(-50%);
-  color: var(--mds-text-muted);
-  pointer-events: none;
-}
-.core_grades_sitewide_outcomes_search .form-control {
-  padding-left: var(--mds-spacing-xxl);
 }
 
 .columns-autoflow-1to1to1 {
