@@ -23,6 +23,7 @@
 
 import * as Collapse from 'core_courseformat/local/collapse';
 import ModalForm from 'core_form/modalform';
+import ModalAlert from 'core/local/modal/alert';
 import ModalSaveCancel from 'core/modal_save_cancel';
 import ModalDeleteCancel from 'core/modal_delete_cancel';
 import ModalEvents from 'core/modal_events';
@@ -162,6 +163,24 @@ const openCourseOutcomeModal = async(courseid, outcomeid, returnFocusTo = null) 
  * @returns {Promise}
  */
 const openSitewideOutcomesModal = async(courseid, returnFocusTo = null) => {
+    // Only site administrators can create site-wide outcomes, so explain why none are available.
+    if (document.querySelector(selectors.actionBar)?.dataset.hassitewideoutcomes === '0') {
+        const [title, body] = await Promise.all([
+            getString('nositewidelearningoutcomes_title', 'course'),
+            getString('nositewidelearningoutcomes_info', 'course'),
+        ]);
+
+        return ModalAlert.create({
+            title,
+            body,
+            // The title is a sentence rather than a label, so the header lets it wrap.
+            templateContext: {headerclasses: 'learningoutcomes-notice'},
+            returnElement: returnFocusTo,
+            removeOnClose: true,
+            show: true,
+        });
+    }
+
     const modalForm = new ModalForm({
         formClass: 'core_course\\form\\sitewide_learning_outcomes',
         args: {courseid},

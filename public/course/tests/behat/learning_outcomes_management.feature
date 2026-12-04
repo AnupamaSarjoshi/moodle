@@ -151,14 +151,17 @@ Feature: Manage course learning outcomes from the learning outcomes page
     And I click on "Delete" "button" in the "Delete course learning outcome?" "dialogue"
     Then I should not see "Outcome to delete"
 
-  Scenario: The site-wide modal explains itself when the site has no site-wide learning outcomes
+  Scenario: The teacher is told when the site has no site-wide learning outcomes to link
     Given I am on the "Course 1" "Course" page logged in as "teacher1"
     And I navigate to "Learning outcomes" in current page administration
     When I click on "Add" "button"
     And I click on "Site-wide learning outcome" "button"
-    Then I should see "No site-wide learning outcomes have been created yet." in the "Add site-wide learning outcome" "dialogue"
-    And "Save" "button" should not exist in the "Add site-wide learning outcome" "dialogue"
-    And "Cancel" "button" should exist in the "Add site-wide learning outcome" "dialogue"
+    # The picker is never opened, because there would be nothing in it to choose.
+    Then I should see "Your site doesn't have any site-wide learning outcomes yet"
+    And I should see "When your site administrator adds them, they'll appear here."
+    And "Add site-wide learning outcome" "dialogue" should not exist
+    And I click on "OK" "button"
+    And I should not see "Your site doesn't have any site-wide learning outcomes yet"
 
   Scenario: Teacher links and unlinks site-wide learning outcomes
     Given the following "grade outcomes" exist:

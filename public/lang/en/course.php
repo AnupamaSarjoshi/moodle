@@ -199,6 +199,8 @@ You can then link them to the activities that support them.';
 $string['norecentaccessesinfomessage'] = 'Hi {$a->userfirstname},
 <p>A number of students in {$a->coursename} have not accessed the course recently.</p>';
 $string['nositewidelearningoutcomes'] = 'No site-wide learning outcomes have been created yet.';
+$string['nositewidelearningoutcomes_info'] = 'When your site administrator adds them, they\'ll appear here.';
+$string['nositewidelearningoutcomes_title'] = 'Your site doesn\'t have any site-wide learning outcomes yet';
 $string['noteachinginfomessage'] = 'Hi {$a->userfirstname},
 <p>Courses with start dates in the next week have been identified as having no teacher or student enrolments.</p>';
 $string['overview_info'] = 'An overview of all activities in the course, with dates and other information.';

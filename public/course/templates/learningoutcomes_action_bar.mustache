@@ -31,9 +31,11 @@
 
     Data attributes required for JS:
     * data-region="learningoutcomes-action-bar" - the region the page JS listens on.
+    * data-hassitewideoutcomes - whether the site has any site-wide learning outcomes to link.
 
     Context variables required for this template:
     * courseid Number - the course the learning outcomes belong to.
+    * hassitewideoutcomes Boolean - whether the site has any site-wide learning outcomes.
     * addmenu Object - context for core/action_menu, the fallback add menu.
     * addreactprops String - JSON props for the AddOutcomeDropdown React component.
     * importurl String - URL of the import learning outcomes page.
@@ -46,6 +48,7 @@
     Example context (json):
     {
         "courseid": 2,
+        "hassitewideoutcomes": true,
         "addmenu": {
             "instance": 1,
             "ariacontrols": "action-menu-1-menu",
@@ -65,6 +68,7 @@
 <div class="learningoutcomes-action-bar d-flex flex-wrap justify-content-start justify-content-md-end align-items-center gap-2 mb-3"
      data-region="learningoutcomes-action-bar"
      data-courseid="{{courseid}}"
+     data-hassitewideoutcomes="{{#hassitewideoutcomes}}1{{/hassitewideoutcomes}}{{^hassitewideoutcomes}}0{{/hassitewideoutcomes}}"
 >
     {{#react}}
     {

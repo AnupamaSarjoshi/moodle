@@ -1431,6 +1431,12 @@ body.editing#page-course-learningoutcomes .activity-item {
     color: var(--mds-text-subtle);
 }
 
+// A notice dialogue states its message in the title, so the title wraps rather than being
+// clipped the way a short modal label can be.
+.learningoutcomes-notice .modal-title {
+    white-space: normal;
+}
+
 .learningoutcomes-scale-links .icon {
     margin: var(--mds-spacing-none);
 }

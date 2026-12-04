@@ -23,6 +23,7 @@ use core\output\pix_icon;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\url;
+use grade_outcome;
 
 /**
  * The buttons shown above the course learning outcomes.
@@ -63,6 +64,7 @@ class action_bar implements named_templatable, renderable {
 
         return [
             'courseid' => $this->courseid,
+            'hassitewideoutcomes' => (bool) grade_outcome::fetch_all_global(),
             'addmenu' => $this->get_add_menu($output, $items),
             'addreactprops' => json_encode([
                 'courseid' => $this->courseid,
