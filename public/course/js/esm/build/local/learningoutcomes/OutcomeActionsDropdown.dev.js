@@ -15,7 +15,7 @@ import { Dropdown, DropdownItemAction, DropdownTrigger } from "@moodlehq/design-
 import { requireAsync } from "@moodle/lms/core/amd";
 import Pending from "@moodle/lms/core/pending";
 function OutcomeActionsDropdown(props) {
-  const { courseid, outcomeid, outcomename, sitewide, label, items } = props;
+  const { courseid, outcomeid, outcomename, sitewide, blocked, activitycount, label, items } = props;
   const [open, setOpen] = useState(false);
   const dropdownReference = useRef(null);
   const getTrigger = /* @__PURE__ */ __name(() => dropdownReference.current?.querySelector(".learningoutcomes-actions-trigger"), "getTrigger");
@@ -27,7 +27,17 @@ function OutcomeActionsDropdown(props) {
       if (item.action === "editoutcome") {
         return learningOutcomes.openEditModal(courseid, outcomeid, trigger2);
       }
-      return learningOutcomes.confirmRemoveOutcome(courseid, { outcomeid, outcomename, sitewide }, trigger2);
+      return learningOutcomes.confirmRemoveOutcome(
+        courseid,
+        {
+          outcomeid,
+          outcomename,
+          sitewide,
+          blocked,
+          activitycount
+        },
+        trigger2
+      );
     }).catch(() => {
       globalThis.location.assign(item.url);
     }).finally(() => {
@@ -45,7 +55,7 @@ function OutcomeActionsDropdown(props) {
       iconOnly: true,
       startIcon: /* @__PURE__ */ jsxDEV("i", { className: "fa-solid fa-ellipsis-vertical", "aria-hidden": "true" }, void 0, false, {
         fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-        lineNumber: 106,
+        lineNumber: 126,
         columnNumber: 24
       }, this)
     },
@@ -53,7 +63,7 @@ function OutcomeActionsDropdown(props) {
     false,
     {
       fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-      lineNumber: 99,
+      lineNumber: 119,
       columnNumber: 9
     },
     this
@@ -65,7 +75,7 @@ function OutcomeActionsDropdown(props) {
       variant: item.action === "removeoutcome" ? "danger" : "default",
       startIcon: /* @__PURE__ */ jsxDEV("i", { className: item.icon, "aria-hidden": "true" }, void 0, false, {
         fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-        lineNumber: 119,
+        lineNumber: 139,
         columnNumber: 36
       }, this),
       onClick: () => {
@@ -76,17 +86,17 @@ function OutcomeActionsDropdown(props) {
     false,
     {
       fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-      lineNumber: 114,
+      lineNumber: 134,
       columnNumber: 21
     },
     this
   )) }, void 0, false, {
     fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-    lineNumber: 112,
+    lineNumber: 132,
     columnNumber: 13
   }, this) }, void 0, false, {
     fileName: "public/course/js/esm/src/local/learningoutcomes/OutcomeActionsDropdown.tsx",
-    lineNumber: 111,
+    lineNumber: 131,
     columnNumber: 9
   }, this);
 }

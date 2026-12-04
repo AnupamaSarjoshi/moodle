@@ -78,10 +78,16 @@ class remove_learning_outcome extends external_api {
         }
         $outcome = $available[$outcomeid];
 
-        // Activities are still graded against this outcome, so removing it would lose that
-        // information.
-        if (in_array($outcomeid, grade_outcome::get_used_outcomes_in_course($courseid), true)) {
+        // Removing an outcome used by a grade item would also remove its grades.
+        if ($outcome->is_graded_in_course($courseid)) {
             throw new \moodle_exception('learningoutcomeinuse', 'course');
+        }
+
+        $mappedmodules = grade_outcome::get_modules_mapped_to_course_outcomes($outcomeid, $courseid);
+
+        // The activities themselves stay in the course, they just stop being linked to it.
+        foreach ($mappedmodules as $cmid) {
+            $outcome->remove_outcome_from_module($courseid, $cmid);
         }
 
         $iscourseoutcome = !empty($outcome->courseid);

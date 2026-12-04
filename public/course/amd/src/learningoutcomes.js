@@ -100,6 +100,8 @@ export const init = (courseid) => {
                 outcomeid: Number(remove.dataset.outcomeid),
                 outcomename: remove.dataset.outcomename,
                 sitewide: remove.dataset.sitewide === '1',
+                blocked: remove.dataset.blocked === '1',
+                activitycount: Number(remove.dataset.activitycount ?? 0),
             }, remove);
         }
     });
@@ -228,6 +230,66 @@ export const openEditModal = async(courseid, outcomeid, returnFocusTo = null) =>
     openCourseOutcomeModal(courseid, outcomeid, returnFocusTo);
 
 /**
+ * Tell the teacher that a learning outcome cannot be removed from the course.
+ *
+ * Its scale is used to grade activities, so removing it would also remove their grades.
+ *
+ * @param {String} outcomename The learning outcome name.
+ * @param {Boolean} sitewide Whether it is site-wide, which only changes the wording.
+ * @param {HTMLElement} [returnFocusTo] The element focus goes back to when the dialogue closes.
+ * @returns {Promise}
+ */
+const explainOutcomeIsInUse = async(outcomename, sitewide, returnFocusTo = null) => {
+    const [title, body] = await Promise.all([
+        getString(sitewide ? 'cannotremovelearningoutcome_title' : 'cannotdeletelearningoutcome_title', 'course'),
+        getString(sitewide ? 'cannotremovelearningoutcome_info' : 'cannotdeletelearningoutcome_info', 'course', outcomename),
+    ]);
+
+    // There is nothing to confirm, so the dialogue only needs to be acknowledged.
+    return ModalAlert.create({
+        title,
+        body,
+        returnElement: returnFocusTo,
+        removeOnClose: true,
+        show: true,
+    });
+};
+
+/**
+ * Build the body of the removal confirmation.
+ *
+ * @param {String} outcomename The learning outcome name.
+ * @param {Boolean} sitewide Whether it is site-wide, and so only unlinked from the course.
+ * @param {Number} activitycount How many activities it is linked to.
+ * @returns {Promise<String>}
+ */
+const removalBody = (outcomename, sitewide, activitycount) => {
+    if (!activitycount) {
+        return getString(
+            sitewide ? 'removesitewidelearningoutcome_info' : 'removecourselearningoutcome_info',
+            'course',
+            outcomename,
+        );
+    }
+
+    const params = {name: outcomename, count: activitycount};
+
+    if (activitycount === 1) {
+        return getString(
+            sitewide ? 'removesitewidelearningoutcome_info_activity' : 'removecourselearningoutcome_info_activity',
+            'course',
+            params,
+        );
+    }
+
+    return getString(
+        sitewide ? 'removesitewidelearningoutcome_info_activities' : 'removecourselearningoutcome_info_activities',
+        'course',
+        params,
+    );
+};
+
+/**
  * Ask the teacher to confirm before removing a learning outcome from the course.
  *
  * A course-owned outcome is deleted, whereas a site-wide one is only unlinked. Called by the
@@ -239,13 +301,25 @@ export const openEditModal = async(courseid, outcomeid, returnFocusTo = null) =>
  * @param {Number} outcome.outcomeid The learning outcome id.
  * @param {String} outcome.outcomename The learning outcome name, shown in the confirmation.
  * @param {Boolean} outcome.sitewide Whether it is site-wide, and so only unlinked.
+ * @param {Boolean} [outcome.blocked] Whether its scale grades activities, so it cannot be taken out.
+ * @param {Number} [outcome.activitycount] How many activities it is linked to.
  * @param {HTMLElement} [returnFocusTo] The element focus goes back to when the dialogue closes.
  * @returns {Promise}
  */
-export const confirmRemoveOutcome = async(courseid, {outcomeid, outcomename, sitewide}, returnFocusTo = null) => {
+export const confirmRemoveOutcome = async(
+    courseid,
+    {outcomeid, outcomename, sitewide, blocked = false, activitycount = 0},
+    returnFocusTo = null,
+) => {
+    // A learning outcome whose scale grades activities cannot be removed, so explain why instead.
+    if (blocked) {
+        await explainOutcomeIsInUse(outcomename, sitewide, returnFocusTo);
+        return;
+    }
+
     const [title, body, confirmlabel] = await Promise.all([
         getString(sitewide ? 'removesitewidelearningoutcome_title' : 'removecourselearningoutcome_title', 'course'),
-        getString(sitewide ? 'removesitewidelearningoutcome_info' : 'removecourselearningoutcome_info', 'course', outcomename),
+        removalBody(outcomename, sitewide, activitycount),
         getString(sitewide ? 'remove' : 'delete', 'core'),
     ]);
 

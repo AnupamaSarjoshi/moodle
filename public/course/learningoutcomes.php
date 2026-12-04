@@ -65,10 +65,6 @@ if (empty($CFG->enableoutcomes)) {
     // Fetch all outcomes.
     $outcomes = grade_outcome::fetch_all_available($course->id);
 
-    // Only the action menu asks which outcomes are in use, so this is not worth querying for
-    // someone who will not be shown one.
-    $usedoutcomes = $canmanage ? grade_outcome::get_used_outcomes_in_course($course->id) : [];
-
     $modinfo = get_fast_modinfo($course);
     $format = course_get_format($course);
     $cmitemclass = $format->get_output_classname('content\\section\\cmitem');
@@ -110,7 +106,6 @@ if (empty($CFG->enableoutcomes)) {
                     ? $OUTPUT->render(new \core_course\output\learningoutcomes\control_menu(
                         $outcome,
                         $course->id,
-                        $usedoutcomes,
                     ))
                     : null,
                 'header' => [

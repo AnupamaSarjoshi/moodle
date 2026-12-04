@@ -7,7 +7,11 @@ notes:
         learning outcome in a course can use, grouped the same way as the
         learning outcome form; and core_course_remove_learning_outcome removes
         a learning outcome from a course, deleting it when the course owns it
-        and only unlinking it when it is site-wide.
+        and only unlinking it when it is site-wide. In either case, the outcome
+        is first unlinked from any activities that address it, and those activities
+        remain in the course. An outcome used for grading in the course cannot
+        be removed, as doing so would also remove its grades, whether they belong
+        to an activity or a standalone gradebook item.
       type: improved
     - message: >-
         Two dynamic forms have been added for the course learning outcomes
@@ -26,3 +30,14 @@ notes:
         core_course/learningoutcomes AMD module now takes the course id as its
         init() argument.
       type: changed
+  core_grades:
+    - message: >-
+        The grade_outcome class now provides two methods for working with a
+        course's learning outcomes. fetch_all_addable_to_course() returns the
+        site-wide learning outcomes a course does not use yet, which is what
+        the course learning outcomes page offers when adding one.
+        is_graded_in_course() reports whether a course grades with a learning
+        outcome, which is the case when the outcome has a scale and a grade
+        item in that course records grades against it, whether that item
+        belongs to an activity or was added to the gradebook on its own.
+      type: improved
