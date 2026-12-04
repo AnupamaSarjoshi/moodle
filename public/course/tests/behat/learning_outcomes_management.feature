@@ -146,7 +146,9 @@ Feature: Manage course learning outcomes from the learning outcomes page
     And I am on the "Course 1" "Course" page logged in as "teacher1"
     And I navigate to "Learning outcomes" in current page administration
     When I click on "Actions for learning outcome Outcome to delete" "button"
-    And I click on "Delete" "button"
+    # Scoped to the open menu because the message drawer, which every page carries, has hidden
+    # buttons of its own labelled "Delete", "Remove" and "OK".
+    And I click on "Delete" "button" in the ".mds-dropdown-menu" "css_element"
     And I should see "Delete course learning outcome?"
     And I click on "Delete" "button" in the "Delete course learning outcome?" "dialogue"
     Then I should not see "Outcome to delete"
@@ -160,7 +162,7 @@ Feature: Manage course learning outcomes from the learning outcomes page
     Then I should see "Your site doesn't have any site-wide learning outcomes yet"
     And I should see "When your site administrator adds them, they'll appear here."
     And "Add site-wide learning outcome" "dialogue" should not exist
-    And I click on "OK" "button"
+    And I click on "OK" "button" in the "Your site doesn't have any site-wide learning outcomes yet" "dialogue"
     And I should not see "Your site doesn't have any site-wide learning outcomes yet"
 
   Scenario: Teacher links and unlinks site-wide learning outcomes
@@ -177,7 +179,7 @@ Feature: Manage course learning outcomes from the learning outcomes page
     Then I should see "Site-wide outcome one"
     And I should not see "Site-wide outcome two"
     And I click on "Actions for learning outcome Site-wide outcome one" "button"
-    And I click on "Remove" "button"
+    And I click on "Remove" "button" in the ".mds-dropdown-menu" "css_element"
     And I should see "Remove site-wide learning outcome?"
     And I click on "Remove" "button" in the "Remove site-wide learning outcome?" "dialogue"
     And I should not see "Site-wide outcome one"

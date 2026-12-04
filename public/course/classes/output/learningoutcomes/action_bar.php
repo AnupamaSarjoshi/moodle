@@ -68,11 +68,11 @@ class action_bar implements named_templatable, renderable {
             'addmenu' => $this->get_add_menu($output, $items),
             'addreactprops' => json_encode([
                 'courseid' => $this->courseid,
-                'label' => get_string('addlearningoutcome', 'core_course'),
+                'label' => get_string('add'),
                 'items' => $items,
             ]),
             'importurl' => (new url('/grade/edit/outcome/import.php', ['courseid' => $this->courseid]))->out(false),
-            'importlabel' => get_string('importlearningoutcomes', 'core_course'),
+            'importlabel' => get_string('import'),
             // The design uses plain arrows for both directions. The import/export icons map to
             // fa-download/fa-upload, which include an additional bar.
             'importicon' => $output->render(new pix_icon('t/down', '')),
@@ -146,7 +146,7 @@ class action_bar implements named_templatable, renderable {
         $menu = new action_menu($actions);
         // A design system button without a variant class uses the primary styling. This keeps the fallback
         // trigger consistent in size and colour with the React trigger and the import/export buttons.
-        $menu->set_menu_trigger(get_string('addlearningoutcome', 'core_course'), 'mds-btn btn mds-btn--size-md');
+        $menu->set_menu_trigger(get_string('add'), 'mds-btn btn mds-btn--size-md');
 
         return (array) $menu->export_for_template($output);
     }

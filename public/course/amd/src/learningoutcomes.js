@@ -641,8 +641,8 @@ const registerOutcomePicker = (modalForm) => {
     const root = modalForm.modal.getRoot()[0];
     const options = Array.from(root.querySelectorAll(selectors.outcomeOption));
     if (!options.length) {
-        // The site has no site-wide learning outcomes, so there is nothing to save. Leave cancel
-        // as the only way on, rather than offering a button that would do nothing.
+        // The site-wide learning outcomes have gone since the page loaded, so the picker opened
+        // with nothing in it. There is nothing to save, so leave cancel as the only way on.
         if (root.querySelector(selectors.noOutcomes)) {
             modalForm.modal.getFooter()[0].querySelector(selectors.modalSave)?.remove();
         }
