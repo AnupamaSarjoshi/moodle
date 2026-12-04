@@ -77,11 +77,17 @@ class remove_learning_outcome extends external_api {
             throw new \moodle_exception('learningoutcomenotincourse', 'course');
         }
         $outcome = $available[$outcomeid];
+        $mappedmodules = grade_outcome::get_modules_mapped_to_course_outcomes($outcomeid, $courseid);
 
-        // Activities are still graded against this outcome, so removing it would lose that
-        // information.
-        if (in_array($outcomeid, grade_outcome::get_used_outcomes_in_course($courseid), true)) {
+        // Removing an outcome with a scale would lose its activity grades. For an outcome without a
+        // scale, only the activity mapping is removed.
+        if (!empty($outcome->scaleid) && $mappedmodules) {
             throw new \moodle_exception('learningoutcomeinuse', 'course');
+        }
+
+        // The activities themselves stay in the course, they just stop being linked to it.
+        foreach ($mappedmodules as $cmid) {
+            $outcome->remove_outcome_from_module($courseid, $cmid);
         }
 
         $iscourseoutcome = !empty($outcome->courseid);

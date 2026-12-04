@@ -44,15 +44,12 @@ class control_menu implements named_templatable, renderable {
      *
      * @param grade_outcome $outcome The learning outcome the menu belongs to.
      * @param int $courseid The course being viewed.
-     * @param int[] $usedoutcomes The ids of the learning outcomes an activity in the course uses.
      */
     public function __construct(
         /** @var grade_outcome $outcome The learning outcome the menu belongs to. */
         protected grade_outcome $outcome,
         /** @var int $courseid The course being viewed. */
         protected int $courseid,
-        /** @var int[] $usedoutcomes The ids of the learning outcomes an activity in the course uses. */
-        protected array $usedoutcomes,
     ) {
     }
 
@@ -70,6 +67,10 @@ class control_menu implements named_templatable, renderable {
 
         $iscourseoutcome = !empty($this->outcome->courseid);
         $label = get_string('learningoutcomeactions', 'core_course', $this->outcome->get_name());
+        $mappedmodules = grade_outcome::get_modules_mapped_to_course_outcomes(
+            (int) $this->outcome->id,
+            $this->courseid,
+        );
 
         return [
             'hasactions' => true,
@@ -79,6 +80,10 @@ class control_menu implements named_templatable, renderable {
                 'outcomeid' => (int) $this->outcome->id,
                 'outcomename' => $this->outcome->get_name(),
                 'sitewide' => !$iscourseoutcome,
+                // A scaled learning outcome grades the activities it is used by, so it cannot be
+                // taken out of the course without losing those grades.
+                'blocked' => !empty($this->outcome->scaleid) && (bool) $mappedmodules,
+                'activitycount' => count($mappedmodules),
                 'label' => $label,
                 'items' => array_map(
                     static fn(array $item): array => [
@@ -118,28 +123,28 @@ class control_menu implements named_templatable, renderable {
             ];
         }
 
-        if (!in_array((int) $this->outcome->id, $this->usedoutcomes, true)) {
-            // The two removals are different jobs, so they fall back to different pages. A course
-            // learning outcome is deleted, which the manage learning outcomes page does behind its
-            // own confirmation. A site-wide one is only unlinked, which is what the page listing the
-            // learning outcomes a course uses is for.
-            $removeurl = $iscourseoutcome
-                ? new url('/grade/edit/outcome/index.php', [
-                    'id' => $this->courseid,
-                    'outcomeid' => $this->outcome->id,
-                    'action' => 'delete',
-                    'sesskey' => sesskey(),
-                ])
-                : new url('/grade/edit/outcome/course.php', ['id' => $this->courseid]);
+        // The action is always offered. Whether removal is allowed depends on the learning outcome's
+        // scale, so the teacher is told why when they choose it rather than having the action hidden.
+        //
+        // The two removal types have different destinations. A course learning outcome is deleted,
+        // with the manage learning outcomes page handling its own confirmation. A site-wide outcome
+        // is only unlinked, so the teacher returns to the page listing the outcomes used by the course.
+        $removeurl = $iscourseoutcome
+            ? new url('/grade/edit/outcome/index.php', [
+                'id' => $this->courseid,
+                'outcomeid' => $this->outcome->id,
+                'action' => 'delete',
+                'sesskey' => sesskey(),
+            ])
+            : new url('/grade/edit/outcome/course.php', ['id' => $this->courseid]);
 
-            $items[] = [
-                'action' => 'removeoutcome',
-                'label' => get_string($iscourseoutcome ? 'delete' : 'remove'),
-                'icon' => 'icon fa fa-trash fa-fw',
-                'pixicon' => new pix_icon('t/delete', ''),
-                'url' => $removeurl->out(false),
-            ];
-        }
+        $items[] = [
+            'action' => 'removeoutcome',
+            'label' => get_string($iscourseoutcome ? 'delete' : 'remove'),
+            'icon' => 'icon fa fa-trash fa-fw',
+            'pixicon' => new pix_icon('t/delete', ''),
+            'url' => $removeurl->out(false),
+        ];
 
         return $items;
     }
@@ -153,6 +158,10 @@ class control_menu implements named_templatable, renderable {
      * @return array
      */
     protected function get_menu(renderer_base $output, array $items, string $label): array {
+        $mappedmodules = grade_outcome::get_modules_mapped_to_course_outcomes(
+            (int) $this->outcome->id,
+            $this->courseid,
+        );
         $actions = [];
         foreach ($items as $item) {
             $actions[] = new link_secondary(
@@ -164,6 +173,8 @@ class control_menu implements named_templatable, renderable {
                     'data-outcomeid' => $this->outcome->id,
                     'data-outcomename' => $this->outcome->get_name(),
                     'data-sitewide' => empty($this->outcome->courseid) ? '1' : '0',
+                    'data-blocked' => !empty($this->outcome->scaleid) && $mappedmodules ? '1' : '0',
+                    'data-activitycount' => count($mappedmodules),
                 ],
             );
         }

@@ -195,7 +195,7 @@ Feature: Manage course learning outcomes from the learning outcomes page
     Then I should see "Analyses data carefully" in the "Add site-wide learning outcome" "dialogue"
     And I should not see "Writes clear reports" in the "Add site-wide learning outcome" "dialogue"
 
-  Scenario: A learning outcome used by an activity cannot be removed
+  Scenario: A learning outcome without a scale can be deleted even when an activity is linked to it
     Given the following "activities" exist:
       | activity | course | name       | idnumber |
       | assign   | C1     | Assignment | assign1  |
@@ -206,7 +206,12 @@ Feature: Manage course learning outcomes from the learning outcomes page
     And I map the following outcomes to activities:
       | outcome | activity idnumber |
       | mapped  | assign1           |
-    When I navigate to "Learning outcomes" in current page administration
-    Then I click on "Actions for learning outcome Mapped outcome" "button"
-    And "Edit" "button" should exist
-    And "Delete" "button" should not exist
+    And I navigate to "Learning outcomes" in current page administration
+    When I click on "Actions for learning outcome Mapped outcome" "button"
+    And I click on "Delete" "button" in the ".mds-dropdown-menu" "css_element"
+    Then I should see "unlink it from 1 activity"
+    And I click on "Delete" "button" in the "Delete course learning outcome?" "dialogue"
+    And I should not see "Mapped outcome"
+    # The activity itself stays in the course.
+    And I am on the "Course 1" "Course" page
+    And I should see "Assignment"

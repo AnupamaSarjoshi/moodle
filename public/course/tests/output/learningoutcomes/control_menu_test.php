@@ -38,13 +38,12 @@ final class control_menu_test extends \advanced_testcase {
      *
      * @param grade_outcome $outcome The learning outcome the menu belongs to.
      * @param int $courseid The course being viewed.
-     * @param int[] $usedoutcomes The learning outcomes an activity in the course uses.
      * @return array The exported template context.
      */
-    protected function export(grade_outcome $outcome, int $courseid, array $usedoutcomes = []): array {
+    protected function export(grade_outcome $outcome, int $courseid): array {
         global $PAGE;
 
-        $menu = new control_menu($outcome, $courseid, $usedoutcomes);
+        $menu = new control_menu($outcome, $courseid);
         return $menu->export_for_template($PAGE->get_renderer('core'));
     }
 
@@ -100,40 +99,83 @@ final class control_menu_test extends \advanced_testcase {
     }
 
     /**
-     * A learning outcome an activity is assessed against cannot be removed.
+     * A scaled learning outcome used by an activity still offers the remove action, but blocks
+     * removal so the teacher is told why it cannot go ahead.
      */
-    public function test_outcome_in_use_cannot_be_removed(): void {
+    public function test_scaled_outcome_used_by_an_activity_is_blocked(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $scale = $this->getDataGenerator()->create_scale(['courseid' => $course->id]);
+        $record = $this->getDataGenerator()->create_grade_outcome([
+            'fullname' => 'Already assessed',
+            'shortname' => 'assessed',
+            'courseid' => $course->id,
+            'scaleid' => $scale->id,
+        ]);
+        $this->getDataGenerator()->create_module('assign', [
+            'course' => $course->id,
+            'outcome_' . $record->id => 1,
+        ]);
+        $outcome = grade_outcome::fetch(['id' => $record->id]);
+
+        $props = json_decode($this->export($outcome, $course->id)['reactprops'], true);
+
+        $this->assertSame(['editoutcome', 'removeoutcome'], array_column($props['items'], 'action'));
+        $this->assertTrue($props['blocked']);
+        $this->assertSame(1, $props['activitycount']);
+    }
+
+    /**
+     * A scale-less learning outcome used by activities can still be removed, with the number of
+     * activities it will be unlinked from passed to the confirmation.
+     */
+    public function test_scaleless_outcome_used_by_activities_is_not_blocked(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
         $record = $this->getDataGenerator()->create_grade_outcome([
-            'fullname' => 'Already assessed',
-            'shortname' => 'assessed',
+            'fullname' => 'Informational only',
+            'shortname' => 'info',
             'courseid' => $course->id,
         ]);
         $outcome = grade_outcome::fetch(['id' => $record->id]);
+        foreach ([1, 2] as $ignored) {
+            $module = $this->getDataGenerator()->create_module('assign', ['course' => $course->id]);
+            $outcome->add_outcome_to_module($course->id, $module->cmid);
+        }
 
-        $props = json_decode($this->export($outcome, $course->id, [(int) $outcome->id])['reactprops'], true);
+        $props = json_decode($this->export($outcome, $course->id)['reactprops'], true);
 
-        $this->assertSame(['editoutcome'], array_column($props['items'], 'action'));
+        $this->assertSame(['editoutcome', 'removeoutcome'], array_column($props['items'], 'action'));
+        $this->assertFalse($props['blocked']);
+        $this->assertSame(2, $props['activitycount']);
     }
 
     /**
-     * A site-wide learning outcome in use offers nothing, so no menu is rendered.
+     * A site-wide learning outcome used by activities can still be removed from the course.
      */
-    public function test_menu_is_empty_when_nothing_can_be_done(): void {
+    public function test_sitewide_outcome_used_by_activities_can_still_be_removed(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $record = $this->getDataGenerator()->create_grade_outcome(['fullname' => 'Nothing to do', 'shortname' => 'nothing']);
+        $record = $this->getDataGenerator()->create_grade_outcome([
+            'fullname' => 'Shared outcome',
+            'shortname' => 'shared',
+        ]);
         $outcome = grade_outcome::fetch(['id' => $record->id]);
+        $module = $this->getDataGenerator()->create_module('assign', ['course' => $course->id]);
+        $outcome->add_outcome_to_module($course->id, $module->cmid);
 
-        $context = $this->export($outcome, $course->id, [(int) $outcome->id]);
+        $props = json_decode($this->export($outcome, $course->id)['reactprops'], true);
 
-        $this->assertFalse($context['hasactions']);
-        $this->assertArrayNotHasKey('reactprops', $context);
+        $this->assertSame(['removeoutcome'], array_column($props['items'], 'action'));
+        $this->assertTrue($props['sitewide']);
+        $this->assertFalse($props['blocked']);
+        $this->assertSame(1, $props['activitycount']);
     }
 
     /**

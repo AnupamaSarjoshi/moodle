@@ -92,9 +92,35 @@ final class remove_learning_outcome_test extends \core_external\tests\externalli
     }
 
     /**
-     * A learning outcome used by an activity cannot be removed.
+     * A scaled learning outcome used by an activity is graded through it, so it cannot be removed.
      */
-    public function test_execute_rejects_outcome_in_use(): void {
+    public function test_execute_rejects_scaled_outcome_used_by_an_activity(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $scale = $this->getDataGenerator()->create_scale(['courseid' => $course->id]);
+        $outcome = $this->getDataGenerator()->create_grade_outcome([
+            'courseid' => $course->id,
+            'shortname' => 'inuse',
+            'scaleid' => $scale->id,
+        ]);
+        $this->getDataGenerator()->create_module('assign', [
+            'course' => $course->id,
+            'outcome_' . $outcome->id => 1,
+        ]);
+
+        $this->expectException(\moodle_exception::class);
+        remove_learning_outcome::execute($course->id, $outcome->id);
+    }
+
+    /**
+     * A scale-less learning outcome records which activities address it, with no grades attached,
+     * so it is removed and the activities are simply unlinked from it.
+     */
+    public function test_execute_unlinks_a_scaleless_outcome_from_its_activities(): void {
+        global $DB;
+
         $this->resetAfterTest();
         $this->setAdminUser();
 
@@ -102,13 +128,18 @@ final class remove_learning_outcome_test extends \core_external\tests\externalli
         $assign = $this->getDataGenerator()->create_module('assign', ['course' => $course->id]);
         $outcome = $this->getDataGenerator()->create_grade_outcome([
             'courseid' => $course->id,
-            'shortname' => 'inuse',
+            'shortname' => 'informational',
         ]);
         $outcomeobject = new grade_outcome(['id' => $outcome->id]);
         $outcomeobject->add_outcome_to_module($course->id, $assign->cmid);
 
-        $this->expectException(\moodle_exception::class);
-        remove_learning_outcome::execute($course->id, $outcome->id);
+        $result = remove_learning_outcome::execute($course->id, $outcome->id);
+
+        $this->assertTrue($result['deleted']);
+        $this->assertFalse($DB->record_exists('grade_outcomes', ['id' => $outcome->id]));
+        // The activity stays in the course, it is only no longer linked to the learning outcome.
+        $this->assertTrue($DB->record_exists('course_modules', ['id' => $assign->cmid]));
+        $this->assertSame([], grade_outcome::get_outcomes_in_module($assign->cmid, $course->id));
     }
 
     /**

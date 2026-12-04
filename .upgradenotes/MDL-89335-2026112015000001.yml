@@ -7,7 +7,10 @@ notes:
         learning outcome in a course can use, grouped the same way as the
         learning outcome form; and core_course_remove_learning_outcome removes
         a learning outcome from a course, deleting it when the course owns it
-        and only unlinking it when it is site-wide.
+        and only unlinking it when it is site-wide. In either case, the outcome
+        is first unlinked from any activities that address it, and those activities
+        remain in the course. A learning outcome whose scale is used to grade
+        activities cannot be removed, as this would also remove those grades.
       type: improved
     - message: >-
         Two dynamic forms have been added for the course learning outcomes
