@@ -44,6 +44,10 @@ export type OutcomeActionsDropdownProps = {
     outcomename: string;
     /** Whether the learning outcome is site-wide, and so only unlinked rather than deleted. */
     sitewide: boolean;
+    /** Whether its scale grades activities, so it cannot be taken out of the course. */
+    blocked: boolean;
+    /** How many activities the learning outcome is linked to. */
+    activitycount: number;
     /** The accessible name of the trigger, which names the learning outcome. */
     label: string;
     items: OutcomeActionItem[];
@@ -53,7 +57,13 @@ type LearningOutcomesModule = {
     openEditModal: (courseid: number, outcomeid: number, returnFocusTo?: HTMLElement | null) => Promise<void>;
     confirmRemoveOutcome: (
         courseid: number,
-        outcome: {outcomeid: number; outcomename: string; sitewide: boolean},
+        outcome: {
+            outcomeid: number;
+            outcomename: string;
+            sitewide: boolean;
+            blocked: boolean;
+            activitycount: number;
+        },
         returnFocusTo?: HTMLElement | null,
     ) => Promise<void>;
 };
@@ -65,7 +75,7 @@ type LearningOutcomesModule = {
  * @returns The rendered dropdown.
  */
 export default function OutcomeActionsDropdown(props: OutcomeActionsDropdownProps) {
-    const {courseid, outcomeid, outcomename, sitewide, label, items} = props;
+    const {courseid, outcomeid, outcomename, sitewide, blocked, activitycount, label, items} = props;
     const [open, setOpen] = useState(false);
     const dropdownReference = useRef<HTMLDivElement>(null);
 
@@ -84,7 +94,17 @@ export default function OutcomeActionsDropdown(props: OutcomeActionsDropdownProp
                     return learningOutcomes.openEditModal(courseid, outcomeid, trigger);
                 }
 
-                return learningOutcomes.confirmRemoveOutcome(courseid, {outcomeid, outcomename, sitewide}, trigger);
+                return learningOutcomes.confirmRemoveOutcome(
+                    courseid,
+                    {
+                        outcomeid,
+                        outcomename,
+                        sitewide,
+                        blocked,
+                        activitycount,
+                    },
+                    trigger,
+                );
             })
             .catch(() => {
                 // If the page JS cannot load, fall back to the equivalent server-rendered page.

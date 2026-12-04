@@ -69,10 +69,6 @@ if (empty($CFG->enableoutcomes)) {
     $recommendedalert = \core_course\output\learning_outcomes_alert::recommended_minimum_reminder($course, count($outcomes));
     $recommendedalert = $recommendedalert ? $OUTPUT->render($recommendedalert) : null;
 
-    // Only the action menu asks which outcomes are in use, so this is not worth querying for
-    // someone who will not be shown one.
-    $usedoutcomes = $canmanage ? grade_outcome::get_used_outcomes_in_course($course->id) : [];
-
     $modinfo = get_fast_modinfo($course);
     $format = course_get_format($course);
     $cmitemclass = $format->get_output_classname('content\\section\\cmitem');
@@ -111,13 +107,8 @@ if (empty($CFG->enableoutcomes)) {
             $outcomedata = [
                 'id' => $outcome->id,
                 'name' => $outcomename,
-                'controlmenu' => $canmanage
-                    ? $OUTPUT->render(new \core_course\output\learningoutcomes\control_menu(
-                        $outcome,
-                        $course->id,
-                        $usedoutcomes,
-                    ))
-                    : null,
+                // Set below, once the activity list the menu depends on has been built.
+                'controlmenu' => null,
                 'header' => [
                     'id' => $outcome->id,
                     'num' => $outcome->id,
@@ -199,6 +190,19 @@ if (empty($CFG->enableoutcomes)) {
 
             if (!empty($outcomedata['cmlist']['cms'])) {
                 $outcomedata['cmlist']['hascms'] = true;
+            }
+
+            if ($canmanage) {
+                // The activities listed above are the ones removing the learning outcome would
+                // unlink, so the menu is given their count rather than looking the mapping up
+                // again and counting activities the page left out.
+                $outcomedata['controlmenu'] = $OUTPUT->render(
+                    new \core_course\output\learningoutcomes\control_menu(
+                        $outcome,
+                        $course->id,
+                        count($outcomedata['cmlist']['cms']),
+                    ),
+                );
             }
 
             $templatedata['outcomes'][] = $outcomedata;
