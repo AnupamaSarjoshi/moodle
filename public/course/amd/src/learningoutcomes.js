@@ -302,7 +302,8 @@ export const confirmRemoveOutcome = async(
 ) => {
     // A learning outcome whose scale grades activities cannot be removed, so explain why instead.
     if (blocked) {
-        return explainOutcomeIsInUse(outcomename, sitewide, returnFocusTo);
+        await explainOutcomeIsInUse(outcomename, sitewide, returnFocusTo);
+        return;
     }
 
     const [title, body, confirmlabel] = await Promise.all([
