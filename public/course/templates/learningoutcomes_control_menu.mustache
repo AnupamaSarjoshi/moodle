@@ -28,7 +28,10 @@
     Data attributes required for JS (on the fallback menu only):
     * data-action="editoutcome" - opens the edit modal, carries data-outcomeid.
     * data-action="removeoutcome" - opens the remove confirmation, carries data-outcomeid,
-      data-outcomename and data-sitewide.
+      data-outcomename, data-sitewide, data-blocked and data-activitycount.
+    * data-blocked="1" - the course grades with the learning outcome, so the confirmation is
+      replaced by a notice explaining why it cannot be removed.
+    * data-activitycount - how many activities the confirmation says will be unlinked.
 
     Context variables required for this template:
     * hasactions Boolean - whether there is anything the teacher can do.
