@@ -50,18 +50,6 @@ if (empty($CFG->enableoutcomes)) {
 } else {
     $canmanage = has_capability('moodle/grade:manageoutcomes', $context);
 
-    // Build the manage learning outcomes button.
-    $manageoutcomesbutton = null;
-    if ($canmanage) {
-        $manageoutcomeslink = new moodle_url('/grade/edit/outcome/index.php', ['id' => $course->id]);
-        $manageoutcomesbutton = new single_button(
-            url: $manageoutcomeslink,
-            label: get_string('managelearningoutcomes', 'course'),
-            method: 'get',
-            type: single_button::BUTTON_SECONDARY,
-        );
-    }
-
     // Fetch all outcomes.
     $outcomes = grade_outcome::fetch_all_available($course->id);
 
@@ -98,7 +86,6 @@ if (empty($CFG->enableoutcomes)) {
         'nooutcomeshelp' => $canmanage ? nl2br(get_string('nolearningoutcomesincourse_info', 'core_course')) : null,
         'outcomes' => [],
         'recommendedalert' => $recommendedalert,
-        'manageoutcomesbutton' => $manageoutcomesbutton ? $manageoutcomesbutton->export_for_template($OUTPUT) : null,
     ];
 
     if (!empty($outcomes)) {

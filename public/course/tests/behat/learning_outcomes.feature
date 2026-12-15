@@ -111,8 +111,7 @@ Feature: Course learning outcomes page visibility
     And ".activity-instance a" "css_element" should exist in the "Visible assignment with scale" "activity"
 
   Scenario: Verify breadcrumbs for learning outcomes in course context
-    Given I am on the "Course 1" "Course" page logged in as "teacher1"
-    And I navigate to "Learning outcomes" in current page administration
+    Given I am on the "Course 1" "grades > outcomes" page logged in as "teacher1"
     And I click on "Manage learning outcomes" "button"
     When I click on "Add a new learning outcome" "button"
     Then "Add a learning outcome" "text" should exist in the ".breadcrumb" "css_element"
