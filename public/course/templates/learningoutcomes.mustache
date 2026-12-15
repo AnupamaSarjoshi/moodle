@@ -36,7 +36,6 @@
     * nooutcomesnotification String - the rendered notice shown to a student when the course has no
       learning outcomes.
     * nooutcomeshelp String - the empty state help, with its line breaks already marked up.
-    * manageoutcomesbutton Object - context for core/single_button.
     * outcomes Array - the learning outcomes and the activities mapped to them.
     * recommendedalert String - the rendered banner prompting teachers to meet the recommended
       minimum number of learning outcomes, absent when there is nothing to recommend.
@@ -51,13 +50,6 @@
         "nooutcomesnotification": "",
         "nooutcomeshelp": "Add learning outcomes to describe what students should be able to do.<br />You can then link them to the activities that support them.",
         "recommendedalert": "<div>Your organisation recommends at least 3 learning outcomes for each course.</div>",
-        "manageoutcomesbutton": {
-            "id": "single_button66a0c8a6e4f9f7",
-            "method": "get",
-            "url": "https://example.com/grade/edit/outcome/index.php?id=2",
-            "label": "Manage learning outcomes",
-            "primary": false
-        },
         "outcomes": [
             {
                 "id": 1,
@@ -102,9 +94,6 @@
         </div>
     {{/intro}}
     {{{actionbar}}}
-    {{#manageoutcomesbutton}}
-        <div class="singlebutton">{{>core/single_button}}</div>
-    {{/manageoutcomesbutton}}
     {{{recommendedalert}}}
     {{^hasoutcomes}}
         {{#canmanage}}

@@ -180,7 +180,6 @@ $string['learningoutcomessetupprompt'] = 'Did you know you can add learning outc
 $string['learningoutcometitle'] = 'Title';
 $string['learningoutcomeupdated'] = 'Learning outcome updated';
 $string['locked'] = 'Locked';
-$string['managelearningoutcomes'] = 'Manage learning outcomes';
 $string['mod_purpose_administration'] = 'Administration';
 $string['mod_purpose_administration_help'] = 'Tools for course management.';
 $string['mod_purpose_assessment'] = 'Assessment';
@@ -306,3 +305,4 @@ $string['daystakingcourse'] = 'Days taking course';
 
 // Deprecated since Moodle 6.0.
 $string['completion_manual:aria:markdone'] = 'Mark {$a} as done';
+$string['managelearningoutcomes'] = 'Manage learning outcomes';

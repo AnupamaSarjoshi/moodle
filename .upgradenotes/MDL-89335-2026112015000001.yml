@@ -30,6 +30,13 @@ notes:
         core_course/learningoutcomes AMD module now takes the course id as its
         init() argument.
       type: changed
+    - message: >-
+        The "Manage learning outcomes" button has been removed from the course
+        learning outcomes page, which now manages them itself. The
+        manageoutcomesbutton context variable has gone from the
+        core_course/learningoutcomes template with it. The manage learning
+        outcomes page is unchanged and is still reached from the gradebook.
+      type: removed
   core_grades:
     - message: >-
         The grade_outcome class now provides two methods for working with a
